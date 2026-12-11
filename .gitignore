@@ -1,0 +1,22 @@
+# secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# dependencies and builds
+node_modules/
+dist/
+build/
+.vercel/
+
+# logs and OS files
+*.log
+.DS_Store
+Thumbs.db
+
+# AI agent local files
+.claude/sessions/
+.claude/settings.local.json
+.codex/sessions/
