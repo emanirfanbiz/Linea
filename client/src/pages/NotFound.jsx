@@ -1,10 +1,20 @@
 import { Link } from 'react-router-dom';
+import Layout from '../components/layout/Layout.jsx';
+import Button from '../components/ui/Button.jsx';
 
 export default function NotFound() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-4 bg-burgundy">
-      <h1 className="text-3xl font-semibold">Page not found</h1>
-      <Link to="/" className="underline underline-offset-4">Back to home</Link>
-    </main>
+    <Layout>
+      <section className="mx-auto flex min-h-[60vh] max-w-[1440px] flex-col items-start justify-center gap-6 px-5 lg:px-10">
+        <p className="t-caption text-signal">404</p>
+        <h1 className="t-display">Page not found</h1>
+        <p className="max-w-md text-neutral-700">
+          This page does not exist, or it has moved. Head back to the start and keep browsing.
+        </p>
+        <Button as={Link} to="/" variant="outline">
+          Back to home
+        </Button>
+      </section>
+    </Layout>
   );
 }
