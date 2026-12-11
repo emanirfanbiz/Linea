@@ -8,12 +8,15 @@
   },
   "scripts": {
     "dev": "node --env-file=.env --watch src/index.js",
-    "start": "node src/index.js"
+    "start": "node src/index.js",
+    "seed": "node --env-file=.env src/scripts/seed.js"
   },
   "dependencies": {
     "cors": "2.8.6",
     "express": "4.22.3",
     "express-rate-limit": "8.7.6",
-    "helmet": "9.0.0"
+    "helmet": "9.0.0",
+    "mongoose": "9.13.4"
   }
+  
 }
