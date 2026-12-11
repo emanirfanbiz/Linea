@@ -1,0 +1,307 @@
+{
+  "products": [
+    {
+      "name": "halo-cluster-ring",
+      "category": "rings",
+      "role": "product",
+      "images": [
+        "/products/rings/halo-cluster-ring-1.webp",
+        "/products/rings/halo-cluster-ring-2.webp"
+      ],
+      "small": "/products/rings/halo-cluster-ring-1-sm.webp",
+      "photographer": "Sama Hosseini",
+      "unsplash_id": "CtZZAif-WfQ"
+    },
+    {
+      "name": "two-tone-link-bracelet",
+      "category": "bracelets",
+      "role": "product",
+      "images": [
+        "/products/bracelets/two-tone-link-bracelet-1.webp",
+        "/products/bracelets/two-tone-link-bracelet-2.webp"
+      ],
+      "small": "/products/bracelets/two-tone-link-bracelet-1-sm.webp",
+      "photographer": "Sama Hosseini",
+      "unsplash_id": "pWVNg9B9NLI"
+    },
+    {
+      "name": "bezel-stone-ring",
+      "category": "rings",
+      "role": "product",
+      "images": [
+        "/products/rings/bezel-stone-ring-1.webp",
+        "/products/rings/bezel-stone-ring-2.webp"
+      ],
+      "small": "/products/rings/bezel-stone-ring-1-sm.webp",
+      "photographer": "Sama Hosseini",
+      "unsplash_id": "fGTxmprCDeo"
+    },
+    {
+      "name": "open-halo-ring",
+      "category": "rings",
+      "role": "product",
+      "images": [
+        "/products/rings/open-halo-ring-1.webp",
+        "/products/rings/open-halo-ring-2.webp"
+      ],
+      "small": "/products/rings/open-halo-ring-1-sm.webp",
+      "photographer": "Sama Hosseini",
+      "unsplash_id": "H-dhloI_bss"
+    },
+    {
+      "name": "sculpted-wave-ring",
+      "category": "rings",
+      "role": "product",
+      "images": [
+        "/products/rings/sculpted-wave-ring-1.webp",
+        "/products/rings/sculpted-wave-ring-2.webp"
+      ],
+      "small": "/products/rings/sculpted-wave-ring-1-sm.webp",
+      "photographer": "Sama Hosseini",
+      "unsplash_id": "8dTc4JFeLm4"
+    },
+    {
+      "name": "floral-pave-band-ring",
+      "category": "rings",
+      "role": "product",
+      "images": [
+        "/products/rings/floral-pave-band-ring-1.webp",
+        "/products/rings/floral-pave-band-ring-2.webp"
+      ],
+      "small": "/products/rings/floral-pave-band-ring-1-sm.webp",
+      "photographer": "Sama Hosseini",
+      "unsplash_id": "ucXORdJyCNY"
+    },
+    {
+      "name": "oval-link-drop-earrings",
+      "category": "earrings",
+      "role": "product",
+      "images": [
+        "/products/earrings/oval-link-drop-earrings-1.webp",
+        "/products/earrings/oval-link-drop-earrings-2.webp"
+      ],
+      "small": "/products/earrings/oval-link-drop-earrings-1-sm.webp",
+      "photographer": "Sama Hosseini",
+      "unsplash_id": "DJD07KW_c_Q"
+    },
+    {
+      "name": "pearl-initial-necklace",
+      "category": "necklaces",
+      "role": "both",
+      "images": [
+        "/products/necklaces/pearl-initial-necklace-1.webp",
+        "/products/necklaces/pearl-initial-necklace-2.webp"
+      ],
+      "small": "/products/necklaces/pearl-initial-necklace-1-sm.webp",
+      "photographer": "Jesus Eca",
+      "unsplash_id": "nmP5U1pD_CU"
+    },
+    {
+      "name": "beaded-pearl-necklace",
+      "category": "necklaces",
+      "role": "both",
+      "images": [
+        "/products/necklaces/beaded-pearl-necklace-1.webp",
+        "/products/necklaces/beaded-pearl-necklace-2.webp"
+      ],
+      "small": "/products/necklaces/beaded-pearl-necklace-1-sm.webp",
+      "photographer": "Jesus Eca",
+      "unsplash_id": "8HGAlD-dlrE"
+    },
+    {
+      "name": "heart-initial-chain-necklace",
+      "category": "necklaces",
+      "role": "both",
+      "images": [
+        "/products/necklaces/heart-initial-chain-necklace-1.webp",
+        "/products/necklaces/heart-initial-chain-necklace-2.webp"
+      ],
+      "small": "/products/necklaces/heart-initial-chain-necklace-1-sm.webp",
+      "photographer": "Jesus Eca",
+      "unsplash_id": "VbuCWKJ9gcU"
+    },
+    {
+      "name": "cross-and-ruby-necklace-duo",
+      "category": "necklaces",
+      "role": "product",
+      "images": [
+        "/products/necklaces/cross-and-ruby-necklace-duo-1.webp",
+        "/products/necklaces/cross-and-ruby-necklace-duo-2.webp"
+      ],
+      "small": "/products/necklaces/cross-and-ruby-necklace-duo-1-sm.webp",
+      "photographer": "Jesus Eca",
+      "unsplash_id": "e8Vbp0GMdtA"
+    },
+    {
+      "name": "pearl-medal-necklace",
+      "category": "necklaces",
+      "role": "product",
+      "images": [
+        "/products/necklaces/pearl-medal-necklace-1.webp",
+        "/products/necklaces/pearl-medal-necklace-2.webp"
+      ],
+      "small": "/products/necklaces/pearl-medal-necklace-1-sm.webp",
+      "photographer": "Jesus Eca",
+      "unsplash_id": "qM2yxI-PcPs"
+    },
+    {
+      "name": "pave-cuban-bracelet-gold",
+      "category": "bracelets",
+      "role": "product",
+      "images": [
+        "/products/bracelets/pave-cuban-bracelet-gold-1.webp",
+        "/products/bracelets/pave-cuban-bracelet-gold-2.webp"
+      ],
+      "small": "/products/bracelets/pave-cuban-bracelet-gold-1-sm.webp",
+      "photographer": "Jesus Eca",
+      "unsplash_id": "3ZGF4ZiNIlI"
+    },
+    {
+      "name": "pave-cuban-bracelet-silver",
+      "category": "bracelets",
+      "role": "product",
+      "images": [
+        "/products/bracelets/pave-cuban-bracelet-silver-1.webp",
+        "/products/bracelets/pave-cuban-bracelet-silver-2.webp"
+      ],
+      "small": "/products/bracelets/pave-cuban-bracelet-silver-1-sm.webp",
+      "photographer": "Jesus Eca",
+      "unsplash_id": "rSN6PqlGPx8"
+    },
+    {
+      "name": "pave-chunky-bracelet",
+      "category": "bracelets",
+      "role": "product",
+      "images": [
+        "/products/bracelets/pave-chunky-bracelet-1.webp",
+        "/products/bracelets/pave-chunky-bracelet-2.webp"
+      ],
+      "small": "/products/bracelets/pave-chunky-bracelet-1-sm.webp",
+      "photographer": "Jesus Eca",
+      "unsplash_id": "vr0q87dQQfA"
+    },
+    {
+      "name": "triple-heart-ring",
+      "category": "rings",
+      "role": "product",
+      "images": [
+        "/products/rings/triple-heart-ring-1.webp",
+        "/products/rings/triple-heart-ring-2.webp"
+      ],
+      "small": "/products/rings/triple-heart-ring-1-sm.webp",
+      "photographer": "Jesus Eca",
+      "unsplash_id": "q3XlqdHb-fg"
+    },
+    {
+      "name": "pave-ring-trio",
+      "category": "rings",
+      "role": "product",
+      "images": [
+        "/products/rings/pave-ring-trio-1.webp",
+        "/products/rings/pave-ring-trio-2.webp"
+      ],
+      "small": "/products/rings/pave-ring-trio-1-sm.webp",
+      "photographer": "Jesus Eca",
+      "unsplash_id": "wewzzx11ShI"
+    },
+    {
+      "name": "everyday-hoop-set",
+      "category": "earrings",
+      "role": "product",
+      "images": [
+        "/products/earrings/everyday-hoop-set-1.webp",
+        "/products/earrings/everyday-hoop-set-2.webp"
+      ],
+      "small": "/products/earrings/everyday-hoop-set-1-sm.webp",
+      "photographer": "Jesus Eca",
+      "unsplash_id": "-v_zFcSjyXw"
+    },
+    {
+      "name": "rainbow-ear-cuff-duo",
+      "category": "earrings",
+      "role": "product",
+      "images": [
+        "/products/earrings/rainbow-ear-cuff-duo-1.webp",
+        "/products/earrings/rainbow-ear-cuff-duo-2.webp"
+      ],
+      "small": "/products/earrings/rainbow-ear-cuff-duo-1-sm.webp",
+      "photographer": "Jesus Eca",
+      "unsplash_id": "iHa7SjCkp1M"
+    },
+    {
+      "name": "twisted-hoop-earrings",
+      "category": "earrings",
+      "role": "product",
+      "images": [
+        "/products/earrings/twisted-hoop-earrings-1.webp",
+        "/products/earrings/twisted-hoop-earrings-2.webp"
+      ],
+      "small": "/products/earrings/twisted-hoop-earrings-1-sm.webp",
+      "photographer": "Jesus Eca",
+      "unsplash_id": "tyXiPzWMsPg"
+    },
+    {
+      "name": "gold-huggie-hoops",
+      "category": "earrings",
+      "role": "product",
+      "images": [
+        "/products/earrings/gold-huggie-hoops-1.webp",
+        "/products/earrings/gold-huggie-hoops-2.webp"
+      ],
+      "small": "/products/earrings/gold-huggie-hoops-1-sm.webp",
+      "photographer": "Jesus Eca",
+      "unsplash_id": "DRbPrVTyTyA"
+    },
+    {
+      "name": "classic-large-hoops",
+      "category": "earrings",
+      "role": "product",
+      "images": [
+        "/products/earrings/classic-large-hoops-1.webp",
+        "/products/earrings/classic-large-hoops-2.webp"
+      ],
+      "small": "/products/earrings/classic-large-hoops-1-sm.webp",
+      "photographer": "Jesus Eca",
+      "unsplash_id": "NgJfAcaKfc0"
+    }
+  ],
+  "covers": [
+    {
+      "name": "dolphin-set-on-model",
+      "portrait": "/covers/dolphin-set-on-model-portrait-1600.webp",
+      "portrait_small": "/covers/dolphin-set-on-model-portrait-800.webp",
+      "photographer": "Sama Hosseini",
+      "unsplash_id": "35O0RKWUHhA",
+      "wide": "/covers/dolphin-set-on-model-wide-2000.webp",
+      "wide_small": "/covers/dolphin-set-on-model-wide-1000.webp"
+    },
+    {
+      "name": "hero-sunglasses",
+      "portrait": "/covers/hero-sunglasses-portrait-1600.webp",
+      "portrait_small": "/covers/hero-sunglasses-portrait-800.webp",
+      "photographer": "Jesus Eca",
+      "unsplash_id": "n-RS0El7T-U"
+    },
+    {
+      "name": "pearl-initial-necklace",
+      "portrait": "/covers/pearl-initial-necklace-portrait-1600.webp",
+      "portrait_small": "/covers/pearl-initial-necklace-portrait-800.webp",
+      "photographer": "Jesus Eca",
+      "unsplash_id": "nmP5U1pD_CU"
+    },
+    {
+      "name": "beaded-pearl-necklace",
+      "portrait": "/covers/beaded-pearl-necklace-portrait-1600.webp",
+      "portrait_small": "/covers/beaded-pearl-necklace-portrait-800.webp",
+      "photographer": "Jesus Eca",
+      "unsplash_id": "8HGAlD-dlrE"
+    },
+    {
+      "name": "heart-initial-chain-necklace",
+      "portrait": "/covers/heart-initial-chain-necklace-portrait-1600.webp",
+      "portrait_small": "/covers/heart-initial-chain-necklace-portrait-800.webp",
+      "photographer": "Jesus Eca",
+      "unsplash_id": "VbuCWKJ9gcU"
+    }
+  ]
+}
