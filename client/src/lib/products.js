@@ -1,3 +1,5 @@
+import { detailLine } from './catalog.js';
+
 export function normalizeProduct(p) {
   const images = (p.images ?? [])
     .map((i) => (typeof i === 'string' ? i : i?.src ?? i?.url))
@@ -5,7 +7,8 @@ export function normalizeProduct(p) {
   const stock = Array.isArray(p.sizes)
     ? p.sizes.reduce((n, s) => n + (Number(s.stock) || 0), 0)
     : null;
-  const detail = [p.material, p.stone].flat().filter(Boolean).join(', ');
+  // Readable labels from the API (materialLabel, stone label), not the raw slugs.
+  const detail = detailLine({ materialLabel: p.materialLabel ?? '', stone: p.stone ?? 'none' });
   return {
     id: p.id ?? p._id ?? p.slug,
     slug: p.slug,
