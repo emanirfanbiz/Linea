@@ -1,5 +1,5 @@
 const field =
-  'peer w-full border border-black/20 bg-white px-3 pb-2 pt-6 text-sm text-black placeholder-transparent focus:border-black';
+  'peer w-full border border-black/20 bg-white px-3 pb-2 pt-6 text-base text-black sm:text-sm placeholder-transparent focus:border-black';
 const label =
   'pointer-events-none absolute left-3 top-4 origin-left text-sm text-black/60 transition-transform duration-300 ease-linea peer-focus:-translate-y-3 peer-focus:scale-75 peer-[:not(:placeholder-shown)]:-translate-y-3 peer-[:not(:placeholder-shown)]:scale-75';
 const underline =
@@ -22,8 +22,7 @@ export default function Contact() {
 
   return (
     <section id="contact" data-surface="dark" className="bg-oxblood text-white">
-      <div className="mx-auto grid max-w-[1440px] gap-12 px-5 py-24 lg:grid-cols-2 lg:px-10 lg:py-32">
-        <div>
+      <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-16 sm:py-24 lg:grid-cols-2 lg:gap-12 lg:px-10 lg:py-32">        <div>
           <p className="t-caption mb-3 text-gold">Contact</p>
           <h2 className="t-display">
             Questions about
@@ -71,7 +70,7 @@ export default function Contact() {
           </div>
           <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="max-w-[16rem] text-xs text-black/60">We only use your details to reply to this message.</p>
-            <button type="submit" className="t-caption group relative overflow-hidden rounded-full bg-signal px-7 py-3 text-white">
+            <button type="submit" className="t-caption group relative w-full overflow-hidden rounded-full bg-signal px-7 py-3 text-white sm:w-auto">
               <span aria-hidden="true" className="absolute inset-0 origin-left scale-x-0 bg-crimson transition-transform duration-500 ease-linea group-hover:scale-x-100" />
               <span className="relative">Send message →</span>
             </button>

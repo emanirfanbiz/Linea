@@ -56,18 +56,19 @@ function Card({ product, index }) {
 
 function Promo({ index }) {
   return (
-    <Reveal delay={index * 0.08} className="flex flex-col justify-between bg-graphite p-5 text-white lg:p-6">
+    <Reveal delay={index * 0.08} className="flex flex-col justify-between bg-graphite p-4 text-white lg:p-6">
       <div>
         <p className="t-caption mb-3 text-rose">Fresh twist</p>
-        <p className="t-sub">Quiet gold with a little sculpture. Pieces that sit close and catch the light.</p>
+        <p className="text-[15px] font-medium leading-snug lg:text-xl">
+          Quiet gold with a little sculpture. Pieces that sit close and catch the light.
+        </p>
       </div>
-      <Link to="/product/sculpted-wave-ring" className="t-caption mt-8 w-fit border-b border-white pb-1">
+      <Link to="/product/sculpted-wave-ring" className="t-caption mt-6 w-fit border-b border-white pb-1">
         Shop sculpted wave
       </Link>
     </Reveal>
   );
 }
-
 function SkeletonGrid() {
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4" aria-hidden="true">
@@ -98,7 +99,7 @@ export default function Popular() {
   }, [tab]);
 
   return (
-    <section data-surface="dark" className="mx-auto max-w-[1440px] px-5 pb-24 lg:px-10 lg:pb-32">
+    <section data-surface="dark" className="mx-auto max-w-[1440px] px-5 pb-16 sm:pb-24 lg:px-10 lg:pb-32">
       <p className="t-caption mb-3 text-gold">Popular right now</p>
       <div className="mb-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <TextReveal text="Most loved pieces" className="t-display" />
@@ -109,7 +110,7 @@ export default function Popular() {
               type="button"
               aria-pressed={tab === t.key}
               onClick={() => setTab(t.key)}
-              className="relative rounded-full border border-white/60 px-4 py-2 text-[13px] font-medium"
+              className="relative min-h-11 rounded-full border border-white/60 px-4 text-[13px] font-medium"
             >
               {tab === t.key && (
                 <motion.span

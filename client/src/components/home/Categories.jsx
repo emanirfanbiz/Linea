@@ -45,7 +45,8 @@ function Tile({ tile, index, count }) {
               {count != null && <p className="t-caption mb-1 text-rose">{count} pieces</p>}
               <p className="t-sub">{tile.name}</p>
               <span className="t-caption relative mt-3 inline-flex items-center gap-2 pb-1">
-                Shop {tile.name.toLowerCase()}
+                <span className="sm:hidden">Shop</span>
+<span className="hidden sm:inline">Shop {tile.name.toLowerCase()}</span>
                 <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
                 <span aria-hidden="true" className="absolute bottom-0 left-0 h-px w-full bg-white/40" />
                 <span aria-hidden="true" className="absolute bottom-0 left-0 h-px w-full origin-left scale-x-0 bg-white transition-transform duration-300 group-hover:scale-x-100" />
@@ -70,13 +71,13 @@ export default function Categories() {
   }, []);
 
   return (
-    <section data-surface="dark" className="mx-auto max-w-[1440px] px-5 py-24 lg:px-10 lg:py-32">
-      <div className="mb-12 flex items-end justify-between gap-6">
+    <section data-surface="dark" className="mx-auto max-w-[1440px] px-5 py-16 sm:py-24 lg:px-10 lg:py-32">
+      <div className="mb-10 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between lg:mb-12">
         <div>
           <p className="t-caption mb-3 text-gold">Shop by category</p>
           <TextReveal text={'Four ways to\nwear gold.'} className="t-display" />
         </div>
-        <Link to="/shop" className="t-caption shrink-0 border-b border-white pb-1">
+        <Link to="/shop" className="t-caption w-fit shrink-0 border-b border-white pb-1">
           View all jewelry
         </Link>
       </div>

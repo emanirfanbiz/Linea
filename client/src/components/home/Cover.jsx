@@ -64,7 +64,7 @@ const rightY = useTransform(scrollYProgress, [0, 1], [0, -amount]);
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-36 bg-gradient-to-b from-black/50 to-transparent" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/60 to-transparent" />
 
-      <div className="absolute bottom-[28vw] left-5 z-10 lg:bottom-24 lg:left-10">
+      <div className="absolute bottom-[min(28vw,11rem)] left-5 z-10 lg:bottom-24 lg:left-10">
         <p className="t-caption mb-3 text-gold">New season</p>
         <h1 className="t-display">
           Fine lines.
@@ -79,7 +79,7 @@ const rightY = useTransform(scrollYProgress, [0, 1], [0, -amount]);
       <motion.div
         aria-hidden="true"
         style={{ y: wordY }}
-        className="pointer-events-none absolute bottom-0 left-4 z-10 flex select-none text-[24vw] font-extrabold leading-[0.78] tracking-tighter lg:left-auto lg:right-2 lg:text-[16vw]"
+        className="pointer-events-none absolute bottom-0 left-4 z-10 flex select-none text-[24vw] font-extrabold leading-[0.78] tracking-tighter lg:left-auto lg:right-2 lg:text-[min(16vw,15rem)]"
       >
         {LETTERS.map((letter, i) => (
           <span key={i} className="inline-block overflow-hidden pb-[0.04em]">
