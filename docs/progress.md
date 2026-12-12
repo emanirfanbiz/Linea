@@ -1,6 +1,6 @@
 # LINEA progress
-Current phase: 1
-Done phases: 0
+Current phase: 5
+Done phases: 4
 Decisions: zero budget (free tiers only); payments undecided
            (Stripe unavailable in Pakistan); photos processed 3:4 WebP;
            catalog.json exists; I paste code by hand (no coding agent)
@@ -83,3 +83,64 @@ move to client/public in Phase 1. 22 products, 5 covers. credits.md in docs/.
 - /styleguide exists, is noindex and unlinked. Nav items without a page are plain text or point to /shop (placeholders).
 - TextReveal blur is off by default (not on the transform/opacity/clip-path list).
 - Not verified at the time of writing: browser rendering, Lighthouse, real-device checks.- Design decision (owner): buttons are fully rounded (pill, rounded-full) instead of the prototype's square buttons. Change it only in ui/Button.jsx.
+## Phase 4: Landing page (done when it matches prototype pages 2 and 8, hero not lazy, staggered categories work)
+
+### What exists
+- Home page `client/src/pages/Home.jsx`: `<Layout headerVariant="transparent">` with Cover, Categories and Popular on a burgundy
+  wrapper, then Contact on oxblood. Footer comes from Layout. `document.title` is set in a `useEffect`
+  (react-helmet-async arrives in Phase 5).
+- New files in `client/src/components/home/`: `Cover.jsx`, `Categories.jsx`, `Popular.jsx`, `Contact.jsx`, `PillLink.jsx`.
+- New files in `client/src/lib/`: `api.js` (`getJson` with abort support) and `products.js` (`normalizeProduct`,
+  `normalizeCategories`, `formatPrice`). All guesses about API field names live in `products.js` only.
+- Photos copied from `assets/` to `client/public/products/` and `client/public/covers/`. `assets/` is kept as the source.
+- Cover (M2, M3): left panel `products/rings/open-halo-ring-1.webp`, right panel `covers/dolphin-set-on-model-portrait-*.webp`
+  (800 and 1600 srcset). Both are eager with `fetchPriority="high"`, never lazy. Burgundy curtains lift left then right
+  (+0.15 s). Panels drift in opposite directions (+/-40 px) and the wordmark moves -12% on scroll. Two panels side by side on mobile too.
+- Categories (M4, M5): four tiles (rings, bracelets, necklaces, earrings), column offsets 0/90/0/90, clip-path wipe
+  (0.8 s, stagger 0.12 s), opposite parallax per column. Piece counts come from `GET /api/categories`; the tiles
+  still work if that request fails. Tiles link to `/shop?category=<slug>`.
+- Popular (M6, M7): tabs All/Rings/Bracelets/Necklaces/Earrings with a shared `layoutId` pill. Each tab refetches
+  `GET /api/products?sort=top&limit=7[&category=...]`. 7 cards plus the "Fresh twist" promo tile in slot 3. Skeletons use the
+  existing `.skeleton` class, plus error and empty states. Hover crossfades the second photo. Badges are real data only
+  ("Sale" if compareAtCents > priceCents, "Only N left" if total stock is 1 to 3). Cards link to `/product/:slug`.
+- Contact: UI only. Floating labels and underline fill use transform only. Submit calls `preventDefault` and does nothing.
+  No fake success message. Placeholder contact details are still in there (hello@linea.com, "Your city, by appointment").
+- Nav simplified (owner decision): `NAV_LINKS` is now Collections, Popular, New In, Gifts in `client/src/config/nav.js`.
+  Footer columns are Shop, Help, About. Plain-text footer items still have no `to`.
+
+### Deviations and decisions
+1. **Contact/newsletter backend is NOT built.** The form is UI only until Phase 9 (honeypot, rate limit, Turnstile, M8 check animation).
+2. **Heart button and quick-add bar are NOT on the cards.** Both are Phase 5 (quick add) or later (wishlist is outside the plan).
+3. **No M6 grid re-order animation.** Tab changes remount the grid with a staggered fade-up (keyed by tab), to stay inside the effect budget.
+4. **Prototype badges "Trending" and "Best seller" are dropped.** They need data we do not have.
+5. **Popular uses `sort=top`, not `featured=true`.** Only 3 seed products are featured, so the grid would be too small.
+   Tabs refetch with `limit=7`.
+6. **Pill buttons come from `PillLink.jsx`** (home only). It is not the `ui/Button.jsx` component, so the pill look is defined in two
+   places. Consolidate in Phase 5 or 9.
+7. **Necklace tile uses `covers/heart-initial-chain-necklace-portrait-800.webp`.** Change it if another cover is the real necklace photo.
+8. Catalog: 22 products exist in `assets/`, but the seed creates 12 and some photos repeat across products.
+
+### Fixes made while testing
+- Cover: the dolphin photo was cropped at the top. Each panel now has its drift layer overhang only on the side it
+  drifts away from (left panel: top, right panel: bottom), and the dolphin image uses `object-top`. Drift directions are
+  left = down, right = up.
+- Categories: tiles never appeared because `whileInView` sat on an element that starts fully clipped. `Tile` now uses
+  `useInView` on an unclipped wrapper and animates the clip-path on the inner element (reduced motion: plain fade).
+- Local dev: product cards need the API. Either run `server` (`npm run dev`) or proxy `/api` to
+  `https://linea-server-seven.vercel.app` in `client/vite.config.js` (`changeOrigin: true`). [Note which one you used here.]
+
+### Notes for the next agent
+- Product and category JSON field names in `lib/products.js` were guesses. Check them against the real API output before Phase 5.
+  Phase 5 needs the same product shape, so reuse `normalizeProduct` instead of writing a second mapper.
+- `/shop` and `/product/:slug` do not exist yet. Every tile, card, nav link and the promo link ("sculpted-wave-ring") shows NotFound until Phase 5.
+  Confirm that the promo slug exists in the seed.
+- Phase 5 must read these query params: `category`, `sort` (top, newest, price-asc, price-desc) and `featured=true`.
+  Nav and footer already link to them.
+- Header "active link" underline matches `pathname + search` exactly, so Popular and Gifts (same target) are not both underlined.
+- The first-load cover curtain and the M10 page curtain can both play when returning to Home. Revisit if it feels like too much.
+- "Contact us" in the footer is plain text. It needs a hash-scroll helper to jump to `#contact` (the section has that id).
+- Cover timings were never measured, and the 40 px drift overhang matches the 40 px drift amount. Change both together.
+
+### Not verified at the time of writing
+- Lighthouse (hero LCP), real-device checks at 390 px, keyboard-only pass, OS reduced-motion pass on the whole page.
+- That the dolphin crop and the Categories fix look right at 1440 px, 1024 px and 390 px.

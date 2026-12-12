@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
+
 import { Link } from 'react-router-dom';
-import { motion } from 'motion/react';
 import { EASE } from '../../lib/motion.js';
 import { getJson } from '../../lib/api.js';
 import { normalizeCategories } from '../../lib/products.js';
 import TextReveal from '../motion/TextReveal.jsx';
 import Parallax from '../motion/Parallax.jsx';
+import { useEffect, useRef, useState } from 'react';
+import { motion, useInView, useReducedMotion } from 'motion/react';
 
 const TILES = [
   { slug: 'rings', name: 'Rings', src: '/products/rings/halo-cluster-ring-1.webp' },
@@ -15,14 +16,20 @@ const TILES = [
 ];
 
 function Tile({ tile, index, count }) {
+  const ref = useRef(null);
+  const reduce = Boolean(useReducedMotion());
+  const inView = useInView(ref, { once: true, amount: 0.15 });
   const up = index % 2 === 0; // columns 1 and 3 move up, 2 and 4 move down
+
+  const hidden = reduce ? { opacity: 0 } : { clipPath: 'inset(100% 0% 0% 0%)' };
+  const shown = reduce ? { opacity: 1 } : { clipPath: 'inset(0% 0% 0% 0%)' };
+
   return (
-    <div className={index % 2 === 1 ? 'mt-16 lg:mt-[90px]' : ''}>
+    <div ref={ref} className={index % 2 === 1 ? 'mt-16 lg:mt-[90px]' : ''}>
       <Parallax from={up ? 30 : -30} to={up ? -30 : 30}>
         <motion.div
-          initial={{ clipPath: 'inset(100% 0% 0% 0%)' }}
-          whileInView={{ clipPath: 'inset(0% 0% 0% 0%)' }}
-          viewport={{ once: true, amount: 0.2 }}
+          initial={hidden}
+          animate={inView ? shown : hidden}
           transition={{ duration: 0.8, ease: EASE, delay: index * 0.12 }}
         >
           <Link to={`/shop?category=${tile.slug}`} className="group relative block aspect-[3/4] overflow-hidden bg-graphite">

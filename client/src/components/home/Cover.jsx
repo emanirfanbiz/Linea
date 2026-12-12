@@ -5,11 +5,12 @@ import PillLink from './PillLink.jsx';
 
 const LETTERS = 'LINEA'.split('');
 
-function Panel({ children, delay, drift, reduce }) {
+function Panel({ children, delay, drift, reduce, overhang }) {
+  // overhang is on the side the layer drifts away from, so no edge ever shows
+  const layer = overhang === 'top' ? '-top-10 bottom-0' : 'top-0 -bottom-10';
   return (
     <div className="relative overflow-hidden bg-black">
-      {/* taller than the panel so the drift never shows an edge */}
-      <motion.div className="absolute inset-x-0 -inset-y-12" style={{ y: drift }}>
+      <motion.div className={`absolute inset-x-0 ${layer}`} style={{ y: drift }}>
         {children}
       </motion.div>
       <motion.div
@@ -28,8 +29,8 @@ export default function Cover() {
   const reduce = Boolean(useReducedMotion());
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
   const amount = reduce ? 0 : 40;
-  const leftY = useTransform(scrollYProgress, [0, 1], [0, -amount]);
-  const rightY = useTransform(scrollYProgress, [0, 1], [0, amount]);
+ const leftY = useTransform(scrollYProgress, [0, 1], [0, amount]);
+const rightY = useTransform(scrollYProgress, [0, 1], [0, -amount]);
   const wordY = useTransform(scrollYProgress, [0, 1], ['0%', reduce ? '0%' : '-12%']);
 
   return (
@@ -38,7 +39,7 @@ export default function Cover() {
       data-surface="dark"
       className="relative grid h-[100svh] min-h-[560px] grid-cols-2 overflow-hidden bg-black text-white"
     >
-      <Panel delay={0} drift={leftY} reduce={reduce}>
+      <Panel delay={0} drift={leftY} reduce={reduce} overhang="top">
         <img
           src="/products/rings/open-halo-ring-1.webp"
           alt="Open halo ring resting on dark stone"
@@ -47,13 +48,13 @@ export default function Cover() {
           decoding="async"
         />
       </Panel>
-      <Panel delay={0.15} drift={rightY} reduce={reduce}>
+      <Panel delay={0.15} drift={rightY} reduce={reduce} overhang="bottom">
         <img
           src="/covers/dolphin-set-on-model-portrait-1600.webp"
           srcSet="/covers/dolphin-set-on-model-portrait-800.webp 800w, /covers/dolphin-set-on-model-portrait-1600.webp 1600w"
           sizes="50vw"
+          className="h-full w-full object-cover object-top"
           alt="Model wearing the dolphin jewelry set"
-          className="h-full w-full object-cover"
           fetchPriority="high"
           decoding="async"
         />
