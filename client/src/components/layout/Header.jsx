@@ -8,6 +8,7 @@ import { BagIcon, MenuIcon } from '../icons.jsx';
 import AnnouncementBar from './AnnouncementBar.jsx';
 import MobileMenu from './MobileMenu.jsx';
 import Wordmark from './Wordmark.jsx';
+import SearchBar from './SearchBar.jsx';
 
 // M1. variant="transparent" sits over a cover image and turns solid black
 // after 60 px of scroll. variant="solid" is always black (inner pages).
@@ -91,7 +92,8 @@ export default function Header({ variant = 'solid', bagCount = 0, onBagClick }) 
 
             <Wordmark className="absolute left-1/2 -translate-x-1/2 lg:hidden" />
 
-            <div className="flex items-center">
+                        <div className="flex items-center gap-5">
+              <SearchBar variant="header" className="hidden lg:flex" />
               <button
                 type="button"
                 onClick={onBagClick}
