@@ -1,14 +1,16 @@
-// One place for navigation. Items without `to` render as plain text
-// (the page does not exist yet), so nothing in the UI is a dead link.
-// Several header items point to /shop until real collections exist.
+// One place for navigation. In the footer, items without `to` render as plain
+// text (the page does not exist yet). Every header item needs a `to`.
+//
+// Each header item leads somewhere different:
+// - All Jewelry: the four categories (/collections page)
+// - Holiday Gifts: a price filter that returns a handful of pieces
+// - Best Sellers: the products marked featured in the database
+// - New In: newest first
 export const NAV_LINKS = [
   { label: 'All Jewelry', to: '/shop' },
-  { label: 'Holiday Gifts', to: '/shop' },
+  { label: 'Holiday Gifts', to: '/shop?maxPrice=130&sort=price-asc' },
   { label: 'Best Sellers', to: '/shop?featured=true' },
   { label: 'New In', to: '/shop?sort=newest' },
-  { label: 'Collections', to: '/shop' },
-  { label: 'Jewelry Essentials', to: '/shop' },
-  { label: 'Get Inspired', to: '/shop' },
 ];
 
 export const FOOTER_COLUMNS = [
@@ -23,21 +25,18 @@ export const FOOTER_COLUMNS = [
     ],
   },
   {
-    title: 'Customer care',
+    title: 'Help',
     links: [
       { label: 'Contact us' },
-      { label: 'FAQ' },
-      { label: 'Track your order' },
       { label: 'Size guide' },
       { label: 'Shipping & returns' },
     ],
   },
   {
-    title: 'Our company',
+    title: 'About',
     links: [
       { label: 'Our story' },
       { label: 'Materials & care' },
-      { label: 'Sustainability' },
       { label: 'Credits' },
     ],
   },
