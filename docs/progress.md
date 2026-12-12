@@ -1,13 +1,14 @@
 # LINEA progress
 Current phase: 5
-Done phases: 4
+Done phases: 1, 2, 3, 4 (Phase 0 partly skipped, see Phase 1 deviations)
 Decisions: zero budget (free tiers only); payments undecided
            (Stripe unavailable in Pakistan); photos processed 3:4 WebP;
            catalog.json exists; I paste code by hand (no coding agent)
-Packages installed: none yet
-Known issues: none
-Photos: assets/ (temporary) holds processed products/ + covers/ + catalog.json;
-move to client/public in Phase 1. 22 products, 5 covers. credits.md in docs/.
+Packages installed: motion, lenis, @fontsource-variable/inter (no new packages in Phase 4)
+Known issues: search and all shop/product links lead to NotFound until Phase 5 (see Phase 4 notes)
+Photos: `assets/` is the source (processed products/ + covers/ + catalog.json). Copies live in
+client/public/products and client/public/covers since Phase 4. 22 products, 5 covers. credits.md in docs/.
+
 ## Phase 1: Scaffold, safety baseline, first deploy (DONE once the two final checks pass)
 
 ### What exists
@@ -48,9 +49,12 @@ move to client/public in Phase 1. 22 products, 5 covers. credits.md in docs/.
 - Windows PowerShell: use `curl.exe`, not `curl`.
 - Lesson learned: a `server/package.json` missing its `dependencies` block caused a Vercel 500
   (`Cannot find package 'express'`). Never overwrite package.json by hand. Use `npm install --save-exact`.
-- Local run: `server` -> `npm run dev` (needs `server/.env`, git-ignored), `client` -> `npm run dev`.- NOTE: `docs/LINEA_SPEC_v4.pdf` in this repo is currently a copy of the BUILD PLAN, not the backend spec.
+- Local run: `server` -> `npm run dev` (needs `server/.env`, git-ignored), `client` -> `npm run dev`.
+- NOTE: `docs/LINEA_SPEC_v4.pdf` in this repo is currently a copy of the BUILD PLAN, not the backend spec.
   Spec sections 10 to 12 (folders, API contract, models) were not available at the start of Phase 2.
-  Do not assume any spec details. Ask the owner.## Phase 2: Database, seed and read API (done when seed + curl tests pass locally and live)
+  Do not assume any spec details. Ask the owner.
+
+## Phase 2: Database, seed and read API (done when seed + curl tests pass locally and live)
 - Models: `Product` only (categories are a constant list in `config/constants.js`, counts come from an aggregate).
   Money in whole cents (`priceCents`, `compareAtCents`). Sizes are subdocuments; each size `_id` is the
   future cart `variantId`. Stock is per size. Metal is a product attribute (`color`), not a variant.
@@ -69,10 +73,11 @@ move to client/public in Phase 1. 22 products, 5 covers. credits.md in docs/.
 - ASSUMPTIONS (real backend spec was not available, check against it if it turns up): schema design,
   field names, query param names, seed prices (prototype values where shown, others invented).
 - Image paths in the database look like `/products/rings/x-1.webp`. The files still live in
-  `assets/products/`; Phase 4 must copy them to `client/public/products/`.
+  `assets/products/`; Phase 4 copied them to `client/public/products/`.
 - `MONGODB_URI` is now REQUIRED on startup (also on Vercel). Atlas network access is 0.0.0.0/0
   (Vercel has no fixed IPs); the DB user has readWrite on `linea` only. Review in Phase 10.
-  ## Phase 3: Design system and motion foundation (done when /styleguide, curtain and reduced motion all check out)
+
+## Phase 3: Design system and motion foundation (done when /styleguide, curtain and reduced motion all check out)
 - Added dependencies (exact versions): motion, lenis, @fontsource-variable/inter (self-hosted Inter, font family "Inter Variable").
 - Tokens in client/src/index.css (@theme). One extra colour beyond the prototype palette: instock #1F6F4A (prototype "In stock" text).
 - Components: layout/{Header,AnnouncementBar,MobileMenu,Footer,Layout,Wordmark}, ui/{Button,Input(+Select),Badge(+StockBadge),Skeleton,Accordion}, motion/{MotionProvider,SmoothScroll,PageTransition,Reveal,TextReveal,Parallax}.
@@ -82,7 +87,9 @@ move to client/public in Phase 1. 22 products, 5 covers. credits.md in docs/.
 - SmoothScroll exposes useSmoothScroll() {stop,start,scrollToTop}. Pause it while the bag drawer is open (Phase 6). Admin must pass disabled (Phase 8).
 - /styleguide exists, is noindex and unlinked. Nav items without a page are plain text or point to /shop (placeholders).
 - TextReveal blur is off by default (not on the transform/opacity/clip-path list).
-- Not verified at the time of writing: browser rendering, Lighthouse, real-device checks.- Design decision (owner): buttons are fully rounded (pill, rounded-full) instead of the prototype's square buttons. Change it only in ui/Button.jsx.
+- Not verified at the time of writing: browser rendering, Lighthouse, real-device checks.
+- Design decision (owner): buttons are fully rounded (pill, rounded-full) instead of the prototype's square buttons. Change it only in ui/Button.jsx.
+
 ## Phase 4: Landing page (done when it matches prototype pages 2 and 8, hero not lazy, staggered categories work)
 
 ### What exists
@@ -107,6 +114,20 @@ move to client/public in Phase 1. 22 products, 5 covers. credits.md in docs/.
   No fake success message. Placeholder contact details are still in there (hello@linea.com, "Your city, by appointment").
 - Nav simplified (owner decision): `NAV_LINKS` is now Collections, Popular, New In, Gifts in `client/src/config/nav.js`.
   Footer columns are Shop, Help, About. Plain-text footer items still have no `to`.
+- Mobile menu (`MobileMenu.jsx`) is now a slim left drawer: `w-[min(80vw,20rem)]`, dimmed backdrop (tap to close), 17px links, slide-in
+  0.4 s. Escape, focus trap, focus return and scroll lock are unchanged. Links also call `onClose`.
+- Search: `components/layout/SearchBar.jsx` (two variants: "header" underlined field, "drawer" pill field with 16px text).
+  Desktop (lg+) shows it left of the bag button in `Header.jsx`. Phones show it at the top of the drawer, under the logo row.
+  Submitting navigates to `/shop?q=<text>` (trimmed, max 60 characters, empty does nothing) and closes the drawer.
+- Responsive pass on the landing page (done by reading the code, to be verified at 360, 390, 768, 1024, 1440, 1920 px):
+  Cover headline bottom offset capped at `min(28vw, 11rem)`, wordmark capped at `min(16vw, 15rem)`; Categories and Popular headings
+  stack on phones; tile CTA shows "Shop" only below `sm`; promo tile text is 15px on phones; tab pills have `min-h-11`;
+  Contact inputs are 16px on phones, the send button is full width on phones; section paddings reduced below `sm`/`lg`.
+- Image weight: first product photo gets `srcSet` (`-1-sm.webp` vs `-1.webp`) via `normalizeProduct().thumb`, with
+  `sizes="(min-width: 1024px) 23vw, 50vw"`. The hover (second) photo is `display: none` on touch devices
+  (`[@media(hover:hover)]:block`), so phones do not fetch it. Cover left image also has a `srcSet`.
+  File sizes measured: open-halo-ring-1 366 KB, -sm 83 KB; dolphin 800w 129 KB, 1600w 408 KB.
+  `IMG_FULL_W` and `IMG_SM_W` in `lib/products.js` hold the pixel widths. [Write the real widths here once you have them.]
 
 ### Deviations and decisions
 1. **Contact/newsletter backend is NOT built.** The form is UI only until Phase 9 (honeypot, rate limit, Turnstile, M8 check animation).
@@ -119,23 +140,35 @@ move to client/public in Phase 1. 22 products, 5 covers. credits.md in docs/.
    places. Consolidate in Phase 5 or 9.
 7. **Necklace tile uses `covers/heart-initial-chain-necklace-portrait-800.webp`.** Change it if another cover is the real necklace photo.
 8. Catalog: 22 products exist in `assets/`, but the seed creates 12 and some photos repeat across products.
+9. **Mobile menu is a drawer, not full screen** (owner decision). Phase 3's full-screen black menu with large headings was replaced.
+10. **Search has no results yet.** `/shop?q=` shows NotFound until Phase 5. The API also rejects unknown query keys, so
+    `GET /api/products?q=...` returns 400 today.
+11. **No search icon in the phone header.** On phones, search lives only inside the drawer (owner decision).
+12. **Nav items changed from the prototype** (owner decision): Collections, Popular, New In, Gifts. The build plan says to keep the
+    prototype's items; this is deliberate, do not undo it. Gifts and Popular share a target for now.
 
 ### Fixes made while testing
-- Cover: the dolphin photo was cropped at the top. Each panel now has its drift layer overhang only on the side it
-  drifts away from (left panel: top, right panel: bottom), and the dolphin image uses `object-top`. Drift directions are
-  left = down, right = up.
+- Cover: the dolphin photo was cropped at the top. The first fix (`-inset-y-10` plus `object-top`) made it worse. The final fix:
+  each panel's drift layer overhangs only on the side it drifts away from (left panel: top, right panel: bottom), and the dolphin
+  image uses `object-top`. Drift directions are left = down, right = up.
 - Categories: tiles never appeared because `whileInView` sat on an element that starts fully clipped. `Tile` now uses
   `useInView` on an unclipped wrapper and animates the clip-path on the inner element (reduced motion: plain fade).
+- Product cards loaded the 366 KB full photo plus a hidden hover photo on phones. Fixed with the `srcSet` and the hover-only second image.
 - Local dev: product cards need the API. Either run `server` (`npm run dev`) or proxy `/api` to
   `https://linea-server-seven.vercel.app` in `client/vite.config.js` (`changeOrigin: true`). [Note which one you used here.]
 
 ### Notes for the next agent
 - Product and category JSON field names in `lib/products.js` were guesses. Check them against the real API output before Phase 5.
   Phase 5 needs the same product shape, so reuse `normalizeProduct` instead of writing a second mapper.
-- `/shop` and `/product/:slug` do not exist yet. Every tile, card, nav link and the promo link ("sculpted-wave-ring") shows NotFound until Phase 5.
-  Confirm that the promo slug exists in the seed.
-- Phase 5 must read these query params: `category`, `sort` (top, newest, price-asc, price-desc) and `featured=true`.
-  Nav and footer already link to them.
+- `/shop` and `/product/:slug` do not exist yet. Every tile, card, nav link, search submit and the promo link ("sculpted-wave-ring")
+  shows NotFound until Phase 5. Confirm that the promo slug exists in the seed.
+- Phase 5 must read these query params: `category`, `sort` (top, newest, price-asc, price-desc), `featured=true` and `q`.
+  Nav and footer already link to the first three, and the search bar sends `q`.
+- Phase 5 must add a `q` search param to the API: a plain validator (string, 1 to 60 characters, unknown keys still rejected) and a safe
+  match (escape regex characters, or a text index). Ask the owner before adding it, since it changes the API contract.
+- Product photos other than the first have no `-sm` version, so `thumb` is only set for the first image. Products that do not follow the
+  `-1.webp` / `-1-sm.webp` naming fall back to the full file.
+- Search inputs are 16px on phones on purpose (iPhone Safari zooms on smaller text). Keep that for any new form field.
 - Header "active link" underline matches `pathname + search` exactly, so Popular and Gifts (same target) are not both underlined.
 - The first-load cover curtain and the M10 page curtain can both play when returning to Home. Revisit if it feels like too much.
 - "Contact us" in the footer is plain text. It needs a hash-scroll helper to jump to `#contact` (the section has that id).
@@ -144,3 +177,27 @@ move to client/public in Phase 1. 22 products, 5 covers. credits.md in docs/.
 ### Not verified at the time of writing
 - Lighthouse (hero LCP), real-device checks at 390 px, keyboard-only pass, OS reduced-motion pass on the whole page.
 - That the dolphin crop and the Categories fix look right at 1440 px, 1024 px and 390 px.
+- The responsive edits, the drawer and the search bar were not tested in a real browser at the widths listed above.
+- Overflow check to run at every width: `document.documentElement.scrollWidth > innerWidth` should be `false`.
+- Network tab check at 390 px: card photos should be about 83 KB, with no second card photo requested.
+## Phase 5: Category page and product page (built, not yet verified in browser; deploy together with Phase 6)
+- Routes: /shop (URL-driven filters: category, material, stone, color, size, minPrice, maxPrice, availability=in-stock, featured=true, sort) and /product/:slug.
+- Filter state lives only in the URL. lib/catalog.js parseShopParams whitelists keys and values (mirrors server validators); only whitelisted values reach /api/products. Page size 8, "Load more" appends (page is not in the URL).
+- New files: lib/catalog.js, hooks/{useCatalog,usePageMeta}.js, components/shop/*, components/product/*, pages/{Shop,Product}.jsx. lib/products.js fixed (card detail line now uses labels).
+- Titles: usePageMeta hook, no helmet package. Client-rendered, so social link previews will not see them.
+- Add to bag and Quick add are NOT wired: ProductInfo takes an onAdd prop and ProductCard an onQuickAdd prop, both undefined until Phase 6. Do not deploy Phase 5 alone.
+- Metal: one read-only swatch (each product has one metal). Zoom lightbox uses scale/fade, not the prototype's shared-layout expansion.
+- Placeholder content to replace: care text, shipping/returns text on the product page.
+- Facet counts exist for categories only. Stone and size filter lists are hard-coded in lib/catalog.js.
+- Search bar in the header exists but has no backend (no `q` param in the API).
+- Not verified: browser rendering, 390/768/1024/1440 px layout, keyboard pass, Lighthouse.## Phase 5: Category page and product page (built, not yet verified in browser; deploy together with Phase 6)
+- Routes: /shop (URL-driven filters: category, material, stone, color, size, minPrice, maxPrice, availability=in-stock, featured=true, sort) and /product/:slug.
+- Filter state lives only in the URL. lib/catalog.js parseShopParams whitelists keys and values (mirrors server validators); only whitelisted values reach /api/products. Page size 8, "Load more" appends (page is not in the URL).
+- New files: lib/catalog.js, hooks/{useCatalog,usePageMeta}.js, components/shop/*, components/product/*, pages/{Shop,Product}.jsx. lib/products.js fixed (card detail line now uses labels).
+- Titles: usePageMeta hook, no helmet package. Client-rendered, so social link previews will not see them.
+- Add to bag and Quick add are NOT wired: ProductInfo takes an onAdd prop and ProductCard an onQuickAdd prop, both undefined until Phase 6. Do not deploy Phase 5 alone.
+- Metal: one read-only swatch (each product has one metal). Zoom lightbox uses scale/fade, not the prototype's shared-layout expansion.
+- Placeholder content to replace: care text, shipping/returns text on the product page.
+- Facet counts exist for categories only. Stone and size filter lists are hard-coded in lib/catalog.js.
+- Search bar in the header exists but has no backend (no `q` param in the API).
+- Not verified: browser rendering, 390/768/1024/1440 px layout, keyboard pass, Lighthouse.
