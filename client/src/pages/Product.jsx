@@ -8,6 +8,7 @@ import ProductGallery from '../components/product/ProductGallery.jsx';
 import ProductInfo from '../components/product/ProductInfo.jsx';
 import RelatedProducts from '../components/product/RelatedProducts.jsx';
 import { usePageMeta } from '../hooks/usePageMeta.js';
+import { useCart } from '../context/cartContext.js';
 import { useProduct, useRelated } from '../hooks/useCatalog.js';
 import { CATEGORIES, COLORS, STONES } from '../lib/catalog.js';
 
@@ -44,6 +45,9 @@ export default function Product() {
   const { slug } = useParams();
   const { status, product, retry } = useProduct(slug);
   const related = useRelated(product);
+  const cart = useCart();
+  const handleAdd = ({ product: item, size, quantity }) =>
+    cart.add({ productId: item.id, variantId: size.id, quantity });
 
   usePageMeta({
     title: product ? product.name : status === 'notfound' ? 'Piece not found' : undefined,
@@ -116,8 +120,7 @@ export default function Product() {
 
         <div className="mt-6 grid gap-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
           <ProductGallery key={product.slug} images={product.images} name={product.name} />
-          {/* Phase 6: pass onAdd from the bag here. */}
-          <ProductInfo key={product.slug} product={product} />
+          <ProductInfo key={product.slug} product={product} onAdd={handleAdd} />
         </div>
 
         <div className="mt-14 max-w-2xl">

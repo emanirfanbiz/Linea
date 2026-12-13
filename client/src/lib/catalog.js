@@ -52,6 +52,7 @@ export const EMPTY_FILTERS = Object.freeze({
   featured: false,
   minPrice: null,
   maxPrice: null,
+  q: '',
   sort: 'top',
 });
 
@@ -64,6 +65,13 @@ function pickList(raw, allowed) {
     if (allowed.includes(part) && !out.includes(part)) out.push(part);
   }
   return out.slice(0, LIST_MAX);
+}
+
+// Search text: same rule as the server (letters, digits, spaces, ' and -).
+function pickQuery(raw) {
+  if (typeof raw !== 'string') return '';
+  const text = raw.trim();
+  return text.length >= 1 && text.length <= 60 && /^[\p{L}\p{N} '\-]+$/u.test(text) ? text : '';
 }
 
 function pickInt(raw) {
@@ -89,6 +97,7 @@ export function parseShopParams(params) {
     featured: get('featured') === 'true',
     minPrice: min,
     maxPrice: max,
+    q: pickQuery(get('q')),
     sort: SORTS.some((s) => s.value === sort) ? sort : 'top',
   };
 }
@@ -103,6 +112,7 @@ export function toSearchParams(f) {
   if (f.featured) p.set('featured', 'true');
   if (f.minPrice !== null) p.set('minPrice', String(f.minPrice));
   if (f.maxPrice !== null) p.set('maxPrice', String(f.maxPrice));
+  if (f.q) p.set('q', f.q);
   if (f.sort !== 'top') p.set('sort', f.sort);
   return p;
 }
@@ -120,6 +130,7 @@ export const toggleInList = (list, value) =>
   list.includes(value) ? list.filter((v) => v !== value) : [...list, value];
 
 // "Clear all" keeps the category (it is the page you are on) and the sort.
+// It also clears the search text, which shows up as a chip.
 export const resetFilters = (f) => ({ ...EMPTY_FILTERS, category: f.category, sort: f.sort });
 
 export function formatMoney(cents) {
@@ -139,6 +150,7 @@ export function priceLabel(f) {
 // Removable chips under the page title. Category is not a chip: it is the tab.
 export function activeChips(f) {
   const chips = [];
+  if (f.q) chips.push({ id: 'q', label: `Search: \u201c${f.q}\u201d`, patch: { q: '' } });
   for (const v of f.material) chips.push({ id: `material:${v}`, label: MATERIALS[v], patch: { material: f.material.filter((x) => x !== v) } });
   for (const v of f.stone) chips.push({ id: `stone:${v}`, label: STONES[v], patch: { stone: f.stone.filter((x) => x !== v) } });
   for (const v of f.color) chips.push({ id: `color:${v}`, label: COLORS[v], patch: { color: f.color.filter((x) => x !== v) } });

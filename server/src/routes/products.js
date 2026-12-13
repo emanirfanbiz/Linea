@@ -5,6 +5,8 @@ import { validateProductQuery, validateSlug, hasNoQuery } from '../validators/in
 
 const router = Router();
 
+const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 const SORTS = {
   top: { featured: -1, rank: 1, _id: 1 },
   'price-asc': { priceCents: 1, _id: 1 },
@@ -26,6 +28,16 @@ function buildFilter(q) {
     filter.priceCents = {};
     if (q.minPrice !== undefined) filter.priceCents.$gte = q.minPrice * 100;
     if (q.maxPrice !== undefined) filter.priceCents.$lte = q.maxPrice * 100;
+  }
+
+  // Search: every word must appear in the name, description, stone, material
+  // or category. Words are regex-escaped, so input can never act as a pattern.
+  if (q.q) {
+    const words = q.q.split(/\s+/).slice(0, 5);
+    filter.$and = words.map((word) => {
+      const rx = new RegExp(escapeRegex(word), 'i');
+      return { $or: [{ name: rx }, { description: rx }, { stone: rx }, { material: rx }, { category: rx }] };
+    });
   }
 
   // "size=7" means: has size 7 AND it is in stock. "availability=in-stock"

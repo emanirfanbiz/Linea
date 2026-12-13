@@ -201,3 +201,12 @@ client/public/products and client/public/covers since Phase 4. 22 products, 5 co
 - Facet counts exist for categories only. Stone and size filter lists are hard-coded in lib/catalog.js.
 - Search bar in the header exists but has no backend (no `q` param in the API).
 - Not verified: browser rendering, 390/768/1024/1440 px layout, keyboard pass, Lighthouse.
+## Phase 6: Cart (built, not verified in browser; deploy together with Phase 5)
+- Bag state: context/CartProvider.jsx (+ cartContext.js, lib/cart.js). Only productId, variantId (size _id) and quantity are stored, key `linea.cart.v1`, sanitized on load (max 20 lines, qty 1-10). Synced across tabs.
+- POST /api/cart/validate (routes/cart.js, services/cart.js, validators/index.js validateCartBody): exact fields only, hex ids, qty 1-10, no duplicates, max 20 lines. Prices, names, images and stock come from the DB. Returns { items, removed, subtotalCents, freeShippingThresholdCents (10000) }. Read-only: it does NOT reserve stock (Phase 7). Own limiter 60/min per instance.
+- Client revalidates after every change (250 ms debounce); server-lowered quantities and removed lines are applied back and shown as a notice.
+- components/cart/BagDrawer.jsx: spring slide, free-shipping bar, rolling numbers, focus trap, Lenis paused. Checkout is DISABLED until payments are decided (Phase 7).
+- Layout.jsx passes bagCount/onBagClick to Header. Product page onAdd and Shop card onQuickAdd are wired. Quick add only for one-size products.
+- Search: /shop?q=... (server `q` param, max 60 chars, letters/digits/space/'/-; all words must match name, description, stone, material or category; regex-escaped). Shown as a chip; "Clear all" clears it.
+- OPEN DECISION: payment provider (Stripe is unavailable in Pakistan). Needed before Phase 7.
+- Not verified: browser rendering, 390/1440 layouts, keyboard pass, Atlas archived-product test, live deploy.

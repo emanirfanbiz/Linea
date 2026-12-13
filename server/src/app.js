@@ -1,11 +1,12 @@
 import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { env } from './config/env.js';
 import { withDb } from './db/connect.js';
 import categoriesRouter from './routes/categories.js';
 import productsRouter from './routes/products.js';
+import cartRouter from './routes/cart.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 
 export function createApp() {
@@ -40,7 +41,7 @@ export function createApp() {
     })
   );
 
-  // PHASE 7: the Stripe webhook route (raw body) must be mounted HERE,
+  // PHASE 7: the payment webhook route (raw body) must be mounted HERE,
   // before express.json().
 
   app.use(express.json({ limit: '10kb' }));
@@ -50,9 +51,10 @@ export function createApp() {
     res.json({ ok: true });
   });
 
-  // Public read routes. Each one connects to MongoDB first.
+  // Public routes. Each one connects to MongoDB first.
   app.use('/api/categories', withDb, categoriesRouter);
   app.use('/api/products', withDb, productsRouter);
+  app.use('/api/cart', withDb, cartRouter);
 
   app.use(notFound);
   app.use(errorHandler);

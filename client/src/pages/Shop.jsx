@@ -11,6 +11,7 @@ import FilterChips from '../components/shop/FilterChips.jsx';
 import MobileFilters from '../components/shop/MobileFilters.jsx';
 import ProductCard from '../components/shop/ProductCard.jsx';
 import { usePageMeta } from '../hooks/usePageMeta.js';
+import { useCart } from '../context/cartContext.js';
 import { useCategories, useShopProducts } from '../hooks/useCatalog.js';
 import { EASE } from '../lib/motion.js';
 import {
@@ -66,15 +67,16 @@ export default function Shop() {
 
   const { status, items, total, page, pages, loadingMore, moreError, loadMore, retry } = useShopProducts(filters);
   const { counts } = useCategories();
+  const cart = useCart();
   const [sheetOpen, setSheetOpen] = useState(false);
   const filterButtonRef = useRef(null);
 
   const single = filters.category.length === 1 ? CATEGORIES.find((c) => c.slug === filters.category[0]) : null;
-  const heading = single ? single.name : 'All jewelry';
+  const heading = filters.q ? `Results for \u201c${filters.q}\u201d` : single ? single.name : 'All jewelry';
   const chips = activeChips(filters);
 
   usePageMeta({
-    title: heading,
+    title: filters.q ? `Search: ${filters.q}` : heading,
     description: single
       ? `Shop LINEA ${single.name.toLowerCase()}: fine-line jewelry in gold vermeil and sterling silver.`
       : 'Shop LINEA fine-line jewelry in gold vermeil and sterling silver: rings, bracelets, necklaces and earrings.',
@@ -196,7 +198,11 @@ export default function Shop() {
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.5, ease: EASE, delay: (position % PAGE_SIZE) * 0.05 }}
                       >
-                        {cell.type === 'promo' ? <PromoTile /> : <ProductCard product={cell.product} priority={cell.index < 4} />}
+                        {cell.type === 'promo' ? <PromoTile /> : <ProductCard
+                            product={cell.product}
+                            priority={cell.index < 4}
+                            onQuickAdd={(product, size) => cart.add({ productId: product.id, variantId: size.id, quantity: 1 })}
+                          />}
                       </motion.li>
                     ))}
                   </ul>

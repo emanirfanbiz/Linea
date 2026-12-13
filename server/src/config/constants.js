@@ -29,3 +29,11 @@ export const LIMITS = Object.freeze({
   maxPage: 100,
   maxPriceDollars: 100000,
 });
+
+// Shopping bag limits. The free-shipping threshold is returned by the cart
+// endpoint so the client never hard-codes it.
+export const CART = Object.freeze({
+  maxLines: 20,
+  maxQuantity: 10,
+  freeShippingThresholdCents: 10000,
+});

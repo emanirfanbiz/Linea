@@ -4,6 +4,7 @@ import {
   COLORS,
   SORT_KEYS,
   LIMITS,
+  CART,
 } from '../config/constants.js';
 
 // Plain validators. Every function returns { ok: true, value } or { ok: false }.
@@ -17,6 +18,9 @@ const ok = (value) => ({ ok: true, value });
 const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const SIZE_RE = /^[A-Za-z0-9]+(?: [A-Za-z0-9]+)?$/; // "7" or "One size"
 const INT_RE = /^\d{1,6}$/;
+const OBJECT_ID_RE = /^[a-f0-9]{24}$/;
+// Search text: letters, digits, spaces, apostrophes and hyphens only.
+const Q_RE = /^[\p{L}\p{N} '\-]+$/u;
 
 const ALLOWED_PRODUCT_QUERY = new Set([
   'category',
@@ -31,6 +35,7 @@ const ALLOWED_PRODUCT_QUERY = new Set([
   'sort',
   'limit',
   'page',
+  'q',
 ]);
 
 // "a,b,c" -> ['a','b','c'], or null if anything is wrong.
@@ -96,6 +101,12 @@ export function validateProductQuery(query) {
         out[key] = n;
         break;
       }
+      case 'q': {
+        const text = raw.trim();
+        if (text.length < 1 || text.length > 60 || !Q_RE.test(text)) return FAIL;
+        out.q = text;
+        break;
+      }
       case 'availability':
         if (raw !== 'in-stock') return FAIL;
         out.availability = raw;
@@ -140,4 +151,36 @@ export function validateSlug(raw) {
 // For routes that accept no query string at all.
 export function hasNoQuery(query) {
   return typeof query === 'object' && query !== null && Object.keys(query).length === 0;
+}
+
+// POST /api/cart/validate body: { items: [{ productId, variantId, quantity }] }
+// Exactly these fields, nothing else. Ids must be 24-char hex strings,
+// quantity a whole number 1..max, no duplicate lines, at most `maxLines`.
+export function validateCartBody(body) {
+  if (typeof body !== 'object' || body === null || Array.isArray(body)) return FAIL;
+  const keys = Object.keys(body);
+  if (keys.length !== 1 || keys[0] !== 'items') return FAIL;
+
+  const { items } = body;
+  if (!Array.isArray(items) || items.length > CART.maxLines) return FAIL;
+
+  const out = [];
+  const seen = new Set();
+  for (const line of items) {
+    if (typeof line !== 'object' || line === null || Array.isArray(line)) return FAIL;
+    const lineKeys = Object.keys(line);
+    if (lineKeys.length !== 3) return FAIL;
+    if (!['productId', 'variantId', 'quantity'].every((k) => lineKeys.includes(k))) return FAIL;
+
+    const { productId, variantId, quantity } = line;
+    if (typeof productId !== 'string' || !OBJECT_ID_RE.test(productId)) return FAIL;
+    if (typeof variantId !== 'string' || !OBJECT_ID_RE.test(variantId)) return FAIL;
+    if (!Number.isInteger(quantity) || quantity < 1 || quantity > CART.maxQuantity) return FAIL;
+
+    const key = `${productId}:${variantId}`;
+    if (seen.has(key)) return FAIL;
+    seen.add(key);
+    out.push({ productId, variantId, quantity });
+  }
+  return ok({ items: out });
 }
