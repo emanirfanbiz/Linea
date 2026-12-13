@@ -210,3 +210,17 @@ client/public/products and client/public/covers since Phase 4. 22 products, 5 co
 - Search: /shop?q=... (server `q` param, max 60 chars, letters/digits/space/'/-; all words must match name, description, stone, material or category; regex-escaped). Shown as a chip; "Clear all" clears it.
 - OPEN DECISION: payment provider (Stripe is unavailable in Pakistan). Needed before Phase 7.
 - Not verified: browser rendering, 390/1440 layouts, keyboard pass, Atlas archived-product test, live deploy.
+## Phase 7: Checkout and orders with a DEMO payment provider (built, not verified)
+- Owner decision: no real payments (Stripe unavailable in Pakistan). US store, USD, United States only, no emails, no newsletter checkbox.
+- Server: models Order + Counter (order numbers from #1001), services/orders.js (atomic stock, lifecycle, payment events), validators/checkout.js,
+  routes checkout/orders/webhooks, payments/{index,demoProvider}.js (HMAC-SHA256 signed events, 5 minute tolerance), scripts indexes.js and signEvent.js.
+- Flow: POST /api/checkout creates a PENDING order, then reserves stock line by line (one conditional $inc each, price must still match) with undo.
+  /checkout/pay/:token shows the demo payment page; POST /api/checkout/:token/demo-pay makes the SERVER sign and apply the event (browser cannot forge it).
+  /order/:token polls up to 10 s and clears the bag when PAID. Lookups use the random token only.
+- Expiry: ORDER_TTL_MINUTES (default 31). No timers: expired orders are released lazily on each checkout and order lookup. Product pages may show
+  held stock until the next checkout or lookup. A daily Vercel cron could sweep too (optional).
+- New env vars (API project): DEMO_PAYMENT_SECRET (>= 32 chars), ORDER_TTL_MINUTES. Run `npm run indexes` once per database.
+- When a real gateway exists: replace payments/demoProvider.js and delete the demo-pay route.
+- Webhook route is mounted before express.json() in app.js.
+- Footer links work: /info/:slug pages and /#contact scroll. Stripe wording replaced with "Secure checkout".
+- Not verified: everything above in a browser, the test checklist, Atlas indexes in production. Needs the adversarial review from the build plan.

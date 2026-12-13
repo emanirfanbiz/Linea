@@ -24,20 +24,20 @@ export const FOOTER_COLUMNS = [
       { label: 'Best sellers', to: '/shop?featured=true' },
     ],
   },
-  {
+   {
     title: 'Help',
     links: [
-      { label: 'Contact us' },
-      { label: 'Size guide' },
-      { label: 'Shipping & returns' },
+      { label: 'Contact us', to: '/#contact' },
+      { label: 'Size guide', to: '/info/size-guide' },
+      { label: 'Shipping & returns', to: '/info/shipping-returns' },
     ],
   },
   {
     title: 'About',
     links: [
-      { label: 'Our story' },
-      { label: 'Materials & care' },
-      { label: 'Credits' },
+      { label: 'Our story', to: '/info/our-story' },
+      { label: 'Materials & care', to: '/info/materials-care' },
+      { label: 'Credits', to: '/info/credits' },
     ],
   },
 ];

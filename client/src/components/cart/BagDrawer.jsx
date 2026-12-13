@@ -306,11 +306,17 @@ function Panel() {
 
         <div className="mt-6 lg:mt-auto lg:pt-8">
           {/* Phase 7: this becomes the real checkout link once payments are decided. */}
-          <Button size="lg" className="w-full" disabled aria-describedby="checkout-note">
-            Checkout
-          </Button>
-          <p id="checkout-note" className="mt-3 text-center text-[13px] text-neutral-600">
-            Checkout opens soon. Your bag is saved on this device.
+                    {empty || status !== 'ready' ? (
+            <Button size="lg" className="w-full" disabled>
+              Checkout
+            </Button>
+          ) : (
+            <Button as={Link} to="/checkout" size="lg" className="w-full" onClick={closeBag}>
+              Checkout
+            </Button>
+          )}
+          <p className="mt-3 text-center text-[13px] text-neutral-600">
+            Secure checkout. Your bag is saved on this device.
           </p>
         </div>
       </div>

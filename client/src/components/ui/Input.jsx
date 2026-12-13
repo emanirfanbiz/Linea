@@ -6,7 +6,7 @@ import { ChevronIcon } from '../icons.jsx';
 // Labels move with transform only. The text is always plain text.
 
 const controlClass =
-  'peer block w-full rounded-none border border-black/25 bg-white px-4 pb-2 pt-6 text-[15px] leading-6 text-black outline-none transition-colors duration-300 ease-linea placeholder:text-transparent hover:border-black/50 focus:border-black aria-[invalid=true]:border-signal';
+  'peer block w-full rounded-none border border-black/25 bg-white px-4 pb-2 pt-6 text-base sm:text-[15px] leading-6 text-black  outline-none transition-colors duration-300 ease-linea placeholder:text-transparent hover:border-black/50 focus:border-black aria-[invalid=true]:border-signal';
 
 const labelClass =
   'pointer-events-none absolute left-4 top-4 origin-left text-[15px] leading-6 text-neutral-600 transition-transform duration-300 ease-linea';

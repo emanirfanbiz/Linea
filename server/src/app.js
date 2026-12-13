@@ -8,6 +8,9 @@ import categoriesRouter from './routes/categories.js';
 import productsRouter from './routes/products.js';
 import cartRouter from './routes/cart.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
+import checkoutRouter from './routes/checkout.js';
+import ordersRouter from './routes/orders.js';
+import webhooksRouter from './routes/webhooks.js';
 
 export function createApp() {
   const app = express();
@@ -41,8 +44,8 @@ export function createApp() {
     })
   );
 
-  // PHASE 7: the payment webhook route (raw body) must be mounted HERE,
-  // before express.json().
+  // Payment webhook: raw body, so it is mounted BEFORE express.json().
+  app.use('/api/webhooks', withDb, webhooksRouter);
 
   app.use(express.json({ limit: '10kb' }));
 
@@ -55,6 +58,8 @@ export function createApp() {
   app.use('/api/categories', withDb, categoriesRouter);
   app.use('/api/products', withDb, productsRouter);
   app.use('/api/cart', withDb, cartRouter);
+    app.use('/api/checkout', withDb, checkoutRouter);
+  app.use('/api/orders', withDb, ordersRouter);
 
   app.use(notFound);
   app.use(errorHandler);

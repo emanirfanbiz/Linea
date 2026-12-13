@@ -119,6 +119,7 @@ export function CartProvider({ children }) {
   const remove = useCallback((key) => dispatch({ type: 'remove', key }), []);
   const refresh = useCallback(() => setAttempt((n) => n + 1), []);
   const dismissNotice = useCallback(() => setNotice(''), []);
+      const clear = useCallback(() => dispatch({ type: 'clear' }), []);
 
   const value = useMemo(() => {
     const byKey = new Map(data.lines.map((l) => [lineKey(l), l]));
@@ -137,8 +138,9 @@ export function CartProvider({ children }) {
       remove,
       refresh,
       dismissNotice,
+      clear,
     };
-  }, [state.items, data, open, status, notice, openBag, closeBag, add, setQuantity, remove, refresh, dismissNotice]);
+  }, [state.items, data, open, status, notice, openBag, closeBag, add, setQuantity, remove, refresh, dismissNotice, clear]);
 
   return (
     <CartContext.Provider value={value}>

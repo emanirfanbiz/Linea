@@ -29,11 +29,22 @@ const MONGODB_URI = process.env.MONGODB_URI || '';
 if (!/^mongodb(\+srv)?:\/\/\S+$/.test(MONGODB_URI)) {
   problems.push('MONGODB_URI must start with mongodb:// or mongodb+srv:// (value hidden)');
 }
+// Checked for length only. The value is never printed anywhere.
+const DEMO_PAYMENT_SECRET = process.env.DEMO_PAYMENT_SECRET || '';
+if (DEMO_PAYMENT_SECRET.length < 32) {
+  problems.push('DEMO_PAYMENT_SECRET must be at least 32 characters (value hidden)');
+}
 
+const ORDER_TTL_MINUTES = Number(process.env.ORDER_TTL_MINUTES || 31);
+if (!Number.isInteger(ORDER_TTL_MINUTES) || ORDER_TTL_MINUTES < 1 || ORDER_TTL_MINUTES > 120) {
+  problems.push('ORDER_TTL_MINUTES must be an integer between 1 and 120');
+}
 if (problems.length > 0) {
   console.error('Invalid environment configuration:');
   for (const p of problems) console.error(` - ${p}`);
   process.exit(1);
 }
 
-export const env = Object.freeze({ NODE_ENV, PORT, CLIENT_URL, TRUST_PROXY, MONGODB_URI });
+export const env = Object.freeze({
+  NODE_ENV, PORT, CLIENT_URL, TRUST_PROXY, MONGODB_URI, DEMO_PAYMENT_SECRET, ORDER_TTL_MINUTES,
+});
