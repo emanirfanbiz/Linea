@@ -21,6 +21,12 @@ export default function PageTransition({ children }) {
   const busy = useRef(false);
 
   useEffect(() => {
+    // Admin pages: plain navigation, no curtain.
+    if (location.pathname.startsWith('/admin') || shown.pathname.startsWith('/admin')) {
+      if (location !== shown) setShown(location);
+      return undefined;
+    }
+
     const transition = { duration: reduce ? 0.2 : STEP, ease: EASE };
     const cover = reduce ? { opacity: 1 } : { y: '0%' };
     const reveal = reduce ? { opacity: 0 } : { y: '-100%' };

@@ -4,6 +4,7 @@ import { env } from '../config/env.js';
 import { Order } from '../models/Order.js';
 import { provider } from '../payments/index.js';
 
+// For the webhook tests: prints a valid signature header and writes event.json.
 const token = String(process.argv[2] || '');
 if (!token) {
   console.error('Usage: npm run demo:sign -- <order token from the /checkout/pay/ address>');

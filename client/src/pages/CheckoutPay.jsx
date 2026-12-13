@@ -28,7 +28,7 @@ export default function CheckoutPay() {
         if (res.status === 404) return setState('missing');
         if (!res.ok) return setState('error');
         const data = await res.json();
-        if (data.status === 'PAID') return navigate(`/order/${token}`, { replace: true });
+        if (['PAID', 'SHIPPED', 'DELIVERED'].includes(data.status)) return navigate(`/order/${token}`, { replace: true });
         setOrder(data);
         setState('ready');
       })
@@ -59,7 +59,7 @@ export default function CheckoutPay() {
   const lines = order ? order.lines.map((l, i) => ({ ...l, key: `${l.slug}-${i}` })) : [];
 
   return (
-    <div className="min-h-screen bg-white text-black">
+    <div className="min-h-screen bg-white text-black"  >
       <header className="border-b border-black/10">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-5 lg:px-10">
           <Wordmark />

@@ -10,8 +10,10 @@
     "dev": "node --env-file=.env --watch src/index.js",
     "start": "node src/index.js",
     "seed": "node --env-file=.env src/scripts/seed.js",
-        "indexes": "node --env-file=.env src/scripts/indexes.js",
-    "demo:sign": "node --env-file=.env src/scripts/signEvent.js"
+    "indexes": "node --env-file=.env src/scripts/indexes.js",
+    "demo:sign": "node --env-file=.env src/scripts/signEvent.js",
+    "admin:hash": "node --env-file=.env src/scripts/adminHash.js",
+    "images": "node src/scripts/imageSets.js"
   },
   "dependencies": {
     "cors": "2.8.6",
@@ -20,5 +22,4 @@
     "helmet": "9.0.0",
     "mongoose": "9.13.4"
   }
-  
 }

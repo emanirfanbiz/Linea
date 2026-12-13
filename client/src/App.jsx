@@ -7,6 +7,7 @@ import Home from './pages/Home.jsx';
 import Shop from './pages/Shop.jsx';
 import Product from './pages/Product.jsx';
 import Styleguide from './pages/Styleguide.jsx';
+import AdminApp from './pages/admin/AdminApp.jsx';
 import NotFound from './pages/NotFound.jsx';
 
 import Checkout from './pages/Checkout.jsx';
@@ -27,6 +28,7 @@ export default function App() {
           <Route path="/checkout/pay/:token" element={<CheckoutPay />} />
           <Route path="/order/:token" element={<Order />} />
           <Route path="/info/:slug" element={<Info />} />
+          <Route path="/admin/*" element={<AdminApp />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       )}

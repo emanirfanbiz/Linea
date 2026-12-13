@@ -1,4 +1,3 @@
-
 export const FLAT_SHIPPING_CENTS = 800;
 
 export const money = (cents) =>

@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import Layout from '../components/layout/Layout.jsx';
 import NotFound from './NotFound.jsx';
 
+// Footer pages. Placeholder copy: edit freely.
 const PAGES = {
   'size-guide': {
     title: 'Size guide',

@@ -40,8 +40,10 @@ export default function Checkout() {
 
   const shippingCents = shippingFor(subtotalCents, thresholdCents);
   const totalCents = subtotalCents + shippingCents;
-  const loading = status === 'loading' || (view.length > 0 && lines.length !== view.length);
   const empty = view.length === 0;
+  const incomplete = !empty && lines.length !== view.length;
+  const failed = incomplete && status === 'error';
+  const loading = incomplete && !failed;
 
   const set = (name) => (e) => setForm((f) => ({ ...f, [name]: e.target.value }));
   const field = (name, label, extra = {}) => (
@@ -158,7 +160,7 @@ export default function Checkout() {
               </p>
             )}
 
-            <Button type="submit" size="lg" className="mt-8 w-full" disabled={submitting || loading}>
+            <Button type="submit" size="lg" className="mt-8 w-full" disabled={submitting || loading || failed}>
               {submitting ? 'Please wait' : `Continue to payment · ${money(totalCents)}`}
             </Button>
             <p className="mt-4 text-center text-[13px]">
@@ -170,9 +172,16 @@ export default function Checkout() {
 
           <aside className="bg-ash px-5 py-10 lg:border-l lg:border-black/10 lg:px-10">
             <div className="max-w-[440px]">
-              {loading ? (
-                <Skeleton className="h-40 w-full" />
-              ) : (
+              {failed && (
+                <div role="alert" className="text-[14px]">
+                  <p>We could not load your bag prices.</p>
+                  <button type="button" onClick={refresh} className="mt-2 underline underline-offset-4">
+                    Try again
+                  </button>
+                </div>
+              )}
+              {loading && <Skeleton className="h-40 w-full" />}
+              {!loading && !failed && (
                 <OrderSummary lines={lines} subtotalCents={subtotalCents} shippingCents={shippingCents} totalCents={totalCents}>
                   {shippingCents > 0 && (
                     <p className="mt-6 bg-white p-4 text-[13px]">

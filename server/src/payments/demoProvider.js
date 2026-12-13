@@ -7,6 +7,7 @@ function sign(timestamp, rawBody) {
   return crypto.createHmac('sha256', env.DEMO_PAYMENT_SECRET).update(`${timestamp}.${rawBody}`).digest('hex');
 }
 
+// The only file to replace when a real payment gateway exists.
 export const demoProvider = {
   name: 'demo',
 

@@ -52,7 +52,7 @@ export default function Order() {
   }, [token, attempt]);
 
   // The order is paid: the bag has done its job.
-  const paid = order?.status === 'PAID';
+  const paid = ['PAID', 'SHIPPED', 'DELIVERED'].includes(order?.status);
   useEffect(() => {
     if (paid) clear();
   }, [paid, clear]);

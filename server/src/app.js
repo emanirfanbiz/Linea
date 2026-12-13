@@ -10,6 +10,9 @@ import cartRouter from './routes/cart.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 import checkoutRouter from './routes/checkout.js';
 import ordersRouter from './routes/orders.js';
+import adminLoginRouter from './routes/adminLogin.js';
+import adminRouter from './routes/admin/index.js';
+import { requireAdmin } from './middleware/requireAdmin.js';
 import webhooksRouter from './routes/webhooks.js';
 
 export function createApp() {
@@ -60,6 +63,10 @@ export function createApp() {
   app.use('/api/cart', withDb, cartRouter);
     app.use('/api/checkout', withDb, checkoutRouter);
   app.use('/api/orders', withDb, ordersRouter);
+
+  // Admin: the login route is the only public one. Everything else is behind requireAdmin.
+  app.use('/api/admin/login', withDb, adminLoginRouter);
+  app.use('/api/admin', withDb, requireAdmin, adminRouter);
 
   app.use(notFound);
   app.use(errorHandler);

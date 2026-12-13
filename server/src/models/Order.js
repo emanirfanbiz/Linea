@@ -22,7 +22,7 @@ const orderSchema = new Schema(
   {
     number: { type: Number, required: true },
     token: { type: String, required: true }, // random, unguessable; the only way to look an order up
-    status: { type: String, enum: ['PENDING', 'PAID', 'EXPIRED', 'CANCELLED'], default: 'PENDING' },
+    status: { type: String, enum: ['PENDING', 'PAID', 'SHIPPED', 'DELIVERED', 'EXPIRED', 'CANCELLED', 'REFUNDED'], default: 'PENDING' },
 
     email: { type: String, required: true, maxlength: 120 },
     firstName: { type: String, required: true, maxlength: 50 },
@@ -44,6 +44,8 @@ const orderSchema = new Schema(
     paymentRef: { type: String, required: true },
     expiresAt: { type: Date, required: true },
     paidAt: { type: Date, default: null },
+    shippedAt: { type: Date, default: null },
+    deliveredAt: { type: Date, default: null },
   },
   { timestamps: true, autoIndex: env.NODE_ENV !== 'production' }
 );
