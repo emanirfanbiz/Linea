@@ -1,3 +1,4 @@
+import ContactForm from './ContactForm.jsx';
 const field =
   'peer w-full border border-black/20 bg-white px-3 pb-2 pt-6 text-base text-black sm:text-sm placeholder-transparent focus:border-black';
 const label =
@@ -38,44 +39,7 @@ export default function Contact() {
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="bg-white p-6 text-black lg:p-8">
-          <h3 className="t-sub mb-6">Send us a message</h3>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="relative">
-              <input id="c-name" name="name" type="text" required maxLength={80} placeholder=" " autoComplete="name" className={field} />
-              <label htmlFor="c-name" className={label}>Name</label>
-              <span aria-hidden="true" className={underline} />
-            </div>
-            <div className="relative">
-              <input id="c-email" name="email" type="email" required maxLength={120} placeholder=" " autoComplete="email" className={field} />
-              <label htmlFor="c-email" className={label}>Email</label>
-              <span aria-hidden="true" className={underline} />
-            </div>
-          </div>
-          <div className="relative mt-4">
-            <select id="c-topic" name="topic" defaultValue="order" className={field}>
-              <option value="order">Order or delivery</option>
-              <option value="sizing">Sizing</option>
-              <option value="gifting">Gifting</option>
-              <option value="custom">Custom request</option>
-            </select>
-            <label htmlFor="c-topic" className="pointer-events-none absolute left-3 top-4 origin-left -translate-y-3 scale-75 text-sm text-black/60">
-              Topic
-            </label>
-          </div>
-          <div className="relative mt-4">
-            <textarea id="c-message" name="message" required maxLength={1000} rows={5} placeholder=" " className={field} />
-            <label htmlFor="c-message" className={label}>Message</label>
-            <span aria-hidden="true" className={underline} />
-          </div>
-          <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="max-w-[16rem] text-xs text-black/60">We only use your details to reply to this message.</p>
-            <button type="submit" className="t-caption group relative w-full overflow-hidden rounded-full bg-signal px-7 py-3 text-white sm:w-auto">
-              <span aria-hidden="true" className="absolute inset-0 origin-left scale-x-0 bg-crimson transition-transform duration-500 ease-linea group-hover:scale-x-100" />
-              <span className="relative">Send message →</span>
-            </button>
-          </div>
-        </form>
+        <ContactForm />
       </div>
     </section>
   );

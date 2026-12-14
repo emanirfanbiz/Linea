@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { env } from '../config/env.js';
 import { validateLogin } from '../validators/admin.js';
+import inboxRouter from './inbox.js';
 import {
   checkCredentials,
   clearFailures,
@@ -14,6 +15,7 @@ import {
 
 // The ONLY public route under /api/admin. It is mounted before requireAdmin in
 // app.js; every other method or path falls through to requireAdmin and gets 401.
+
 const router = Router();
 
 const limiter = rateLimit({
@@ -38,7 +40,8 @@ router.post('/', limiter, async (req, res, next) => {
     if (!(await verifyTurnstile(parsed.value.turnstileToken, req.ip))) {
       return res.status(400).json({ error: 'Verification failed' });
     }
-
+    
+router.use('/inbox', inboxRouter);
     const ok = await checkCredentials(parsed.value.email, parsed.value.password);
     if (!ok) {
       await recordFailure(ip);
@@ -51,6 +54,7 @@ router.post('/', limiter, async (req, res, next) => {
   } catch (err) {
     next(err);
   }
+  
 });
 
 export default router;

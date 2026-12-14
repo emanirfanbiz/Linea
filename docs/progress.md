@@ -224,3 +224,10 @@ client/public/products and client/public/covers since Phase 4. 22 products, 5 co
 - Webhook route is mounted before express.json() in app.js.
 - Footer links work: /info/:slug pages and /#contact scroll. Stripe wording replaced with "Secure checkout".
 - Not verified: everything above in a browser, the test checklist, Atlas indexes in production. Needs the adversarial review from the build plan.
+## Phase 9: Contact, newsletter, polish (built, not verified in browser)
+- Server: models/Message.js, models/Subscriber.js (unique email, indexes always auto-built), validators/forms.js, services/turnstile.js, routes/contact.js (5/15 min per instance, honeypot field `website`, duplicate suppression 10 min, Turnstile only if TURNSTILE_SECRET is set), routes/newsletter.js (same answer for new and existing emails), routes/inbox.js (admin lists, mount behind the admin guard).
+- Stored messages are plain text only. Message bodies may contain < and >; name/email are strictly limited.
+- Client: lib/forms.js, components/Turnstile.jsx (needs VITE_TURNSTILE_SITE_KEY), home/ContactForm.jsx, layout/NewsletterForm.jsx, admin/InboxMessages.jsx and InboxSubscribers.jsx, public/robots.txt.
+- GOTCHA: TURNSTILE_SECRET set on the API without VITE_TURNSTILE_SITE_KEY on the client = every form submission rejected. Set both or neither. Phase 10 CSP must allow challenges.cloudflare.com (script and frame).
+- No emails are sent. The contact form only stores messages.
+- Polish items to apply/measure: cache headers in vercel.json, og tags in index.html, lazy-loaded rare routes, Lighthouse on Home/Shop/Product.

@@ -26,10 +26,12 @@ export default function AdminShell() {
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3">
           <span className="text-[1.25rem] font-extrabold tracking-tight">LINEA</span>
           <span className="text-[11px] uppercase tracking-[0.14em] text-white/60">Admin</span>
-          <nav aria-label="Admin" className="flex gap-4">
+          <nav aria-label="Admin" className="flex flex-wrap gap-x-4 gap-y-1">
             <NavLink to="/admin" end className={link}>Dashboard</NavLink>
             <NavLink to="/admin/products" className={link}>Products</NavLink>
             <NavLink to="/admin/orders" className={link}>Orders</NavLink>
+            <NavLink to="/admin/messages" className={link}>Messages</NavLink>
+            <NavLink to="/admin/subscribers" className={link}>Subscribers</NavLink>
           </nav>
           <div className="ml-auto flex items-center gap-4 text-[13px]">
             <span className="hidden text-white/60 sm:inline">{data.email}</span>

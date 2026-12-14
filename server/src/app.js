@@ -14,7 +14,8 @@ import adminLoginRouter from './routes/adminLogin.js';
 import adminRouter from './routes/admin/index.js';
 import { requireAdmin } from './middleware/requireAdmin.js';
 import webhooksRouter from './routes/webhooks.js';
-
+import contactRouter from './routes/contact.js';
+import newsletterRouter from './routes/newsletter.js';
 export function createApp() {
   const app = express();
 
@@ -51,6 +52,8 @@ export function createApp() {
   app.use('/api/webhooks', withDb, webhooksRouter);
 
   app.use(express.json({ limit: '10kb' }));
+  app.use('/api/contact', withDb, contactRouter);
+app.use('/api/newsletter', withDb, newsletterRouter);
 
   // Health check does not touch the database.
   app.get('/api/health', (_req, res) => {

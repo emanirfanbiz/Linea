@@ -4,6 +4,7 @@ import { FOOTER_COLUMNS } from '../../config/nav.js';
 import { EASE } from '../../lib/motion.js';
 import { underlineLink } from '../../lib/classes.js';
 import Wordmark from './Wordmark.jsx';
+import NewsletterForm from './NewsletterForm.jsx';
 
 // Oxblood footer with the big outlined wordmark (M9). The newsletter field
 // arrives in Phase 9 together with its backend. Links without a page yet
@@ -18,6 +19,8 @@ export default function Footer() {
             <p className="mt-4 text-[15px] leading-relaxed text-rose">
               Fine-line jewelry in gold vermeil and sterling silver, made to be worn every day.
             </p>
+            <p className="t-caption mt-8 text-rose">Join the list</p>
+<NewsletterForm className="mt-3" />
           </div>
 
           {FOOTER_COLUMNS.map((column) => (
