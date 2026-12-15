@@ -231,3 +231,63 @@ client/public/products and client/public/covers since Phase 4. 22 products, 5 co
 - GOTCHA: TURNSTILE_SECRET set on the API without VITE_TURNSTILE_SITE_KEY on the client = every form submission rejected. Set both or neither. Phase 10 CSP must allow challenges.cloudflare.com (script and frame).
 - No emails are sent. The contact form only stores messages.
 - Polish items to apply/measure: cache headers in vercel.json, og tags in index.html, lazy-loaded rare routes, Lighthouse on Home/Shop/Product.
+## Phase 11: Ship and document (documents and scripts written; the live checks are yours)
+- Added README.md (overview, features, how checkout works, security, setup, env table, scripts, known limitations, credits), docs/CASE_STUDY.md,
+  docs/DEPLOYMENT.md (two Vercel projects, env vars per project, protection settings, uptime monitors, verification checklist, rotation, rollback),
+  docs/screenshots/CAPTURE.txt (names of the 8 screenshots).
+- scripts/smoke-live.mjs: full demo purchase plus security checks against any running site (node scripts/smoke-live.mjs <client-url> [--no-purchase]).
+  Leaves one PAID demo order and takes one piece out of stock. Checkout is rate limited, so wait 15 minutes between runs.
+- scripts/ship-check.mjs: secrets in files and git history, client bundle, empty .env examples, leftover {{PLACEHOLDERS}}, missing screenshots,
+  vercel.json rewrites, npm audit. Never prints a secret value.
+- The README still has {{PLACEHOLDERS}} for: LIVE_URL, REPO_URL, LH_HOME, LH_SHOP, LH_PRODUCT, ADMIN_ACCESS, CSP_STATUS, TRUST_PROXY_STATUS.
+  ship-check fails until they are filled in and the 8 screenshots exist.
+- Payments are a demo (no Stripe): the "Stripe test card" and "Stripe webhook registered to the API host" items of the build plan do not apply.
+  The payment event endpoint exists (/api/webhooks/payment) for a future gateway.
+- Admin changes (non-GET) work only from CLIENT_URL (Origin check), so preview deployments cannot change data. This is intended.
+- Done when (build plan): a full test purchase works on the live URL (run smoke-live.mjs and the manual checklist in docs/DEPLOYMENT.md);
+  README and case study are done (no placeholders left, ship-check passes).
+- Not verified at the time of writing: the live site, Lighthouse numbers, the Vercel protection settings and the uptime monitors (all need your accounts).
+## Phase 8: Admin (built, not verified in a browser)
+- Login: ONE admin account in env vars (ADMIN_EMAIL, ADMIN_PASSWORD_HASH). Hash is Node's built-in scrypt (format scrypt.N.r.p.salt.hash), created with
+  `npm run admin:hash -- you@example.com` (hidden prompt, writes server/.env). No new packages. Admin is switched off (login returns 503) if either value is missing.
+- Sessions: random 256-bit token in an httpOnly, SameSite=Strict cookie (`linea_admin`, Path=/api/admin, Secure in production, 8 h by default via ADMIN_SESSION_HOURS).
+  Only the SHA-256 of the token is stored (collection AdminSession, TTL index), so logout (POST /api/admin/logout) really revokes it.
+- requireAdmin guards the WHOLE /api/admin router (mounted in app.js). Only POST /api/admin/login is public (mounted before it). Changes (non-GET) also need the
+  header `X-Requested-With: linea-admin` and a matching Origin (CSRF guard on top of SameSite).
+- Brute force: in-memory limiter (20 per 15 min per instance) PLUS a MongoDB-backed lockout (8 failures per IP and 40 overall per 15 min, collection LoginAttempt),
+  which is shared by all serverless instances. Credentials are checked in constant time and one scrypt run always happens, even for a wrong email.
+  req.ip depends on TRUST_PROXY (still unverified, see Phase 1 notes): re-check in Phase 10.
+- Turnstile: enforced only if TURNSTILE_SECRET is set on the API; the widget shows only if VITE_TURNSTILE_SITE_KEY is set on the client. Set both or neither.
+- API: GET /me, POST /logout, GET /meta, GET /stats, products (GET list with q/status/page, GET :id, POST, PUT :id, POST :id/archive, POST :id/restore),
+  orders (GET list, GET :id, POST :id/status). No delete route exists: products are archived, orders are never deleted.
+- Product images: only photo sets listed in server/src/data/imageSets.js can be saved (22 sets). Regenerate with `npm run images` after adding photos.
+  The browser sends a set name, the server builds the paths.
+- Sizes: existing sizes keep their _id (the cart variantId). Stock in the editor is an exact number that REPLACES the count, so it can overwrite a reservation that
+  happened a moment earlier (rare; documented limitation).
+- Order statuses now: PENDING, PAID, SHIPPED, DELIVERED, EXPIRED, CANCELLED, REFUNDED. Allowed changes: PENDING>CANCELLED (releases stock),
+  PAID>SHIPPED|REFUNDED, SHIPPED>DELIVERED|REFUNDED, DELIVERED>REFUNDED. Refund is a status only (no money, no automatic restock).
+  Order model got shippedAt and deliveredAt. The customer pages treat SHIPPED and DELIVERED like PAID.
+- Admin pages (client/src/pages/admin/*): plain, noindex, no motion. Lenis is bypassed with data-lenis-prevent on the admin root, and PageTransition skips the curtain for /admin.
+- Admin API responses never include the order lookup token or the payment reference. Customer addresses are shown only to the admin.
+- New env vars (API project): ADMIN_EMAIL, ADMIN_PASSWORD_HASH, optional ADMIN_SESSION_HOURS, TURNSTILE_SECRET. Client: optional VITE_TURNSTILE_SITE_KEY.
+  Run `npm run indexes` again (adds AdminSession and LoginAttempt indexes).
+- Applied with docs/phase8/apply.mjs (patches existing files, idempotent). Tested with scripts: all admin routes 401 without a cookie, forged/operator input 400,
+  scrypt login, CSRF guard, validators. NOT tested: real login against MongoDB, the admin pages in a browser, Turnstile, the Vercel cookie rewrite.
+- Needs the adversarial review from the build plan (after phases 7, 8 and 10).
+## Phase 7: Checkout and orders with a DEMO payment provider (built, not verified)
+- Owner decision: no real payments (Stripe unavailable in Pakistan). US store, USD, United States only, no emails, no newsletter checkbox.
+- Server: models Order + Counter (order numbers from #1001), services/orders.js (atomic stock, lifecycle, payment events), validators/checkout.js,
+  routes checkout/orders/webhooks, payments/{index,demoProvider}.js (HMAC-SHA256 signed events, 5 minute tolerance), scripts indexes.js and signEvent.js.
+- Flow: POST /api/checkout creates a PENDING order, then reserves stock line by line (one conditional $inc each, price must still match) with undo.
+  /checkout/pay/:token shows the demo payment page (no card fields); POST /api/checkout/:token/demo-pay makes the SERVER sign and apply the event
+  (the browser cannot forge it). /order/:token polls up to 10 s and clears the bag when PAID. Lookups use the random token only, never the order number.
+- Expiry: ORDER_TTL_MINUTES (default 31). No timers: expired orders are released lazily on each checkout and order lookup, so held stock can
+  show as unavailable until the next checkout or lookup. A daily Vercel cron could sweep too (optional).
+- New env vars (API project): DEMO_PAYMENT_SECRET (>= 32 chars), ORDER_TTL_MINUTES. Run `npm run indexes` once per database.
+- When a real gateway exists: replace payments/demoProvider.js and delete the demo-pay route.
+- Webhook route (/api/webhooks/payment) is mounted before express.json() in app.js. Signature header: x-linea-signature (t=<unix>,v1=<hmac>).
+- Footer links work: /info/:slug pages (placeholder copy in pages/Info.jsx) and /#contact scrolls via components/motion/ScrollToHash.jsx.
+  Stripe wording replaced with "Secure checkout".
+- Applied with docs/phase7/apply.mjs (patches existing files, idempotent). Bag drawer Checkout button now links to /checkout.
+- Not verified: everything above in a browser, the test checklist (last-item race, price tampering, webhook signature and replay, expiry,
+  NoSQL injection), Atlas indexes in production. Needs the adversarial review from the build plan.

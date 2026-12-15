@@ -9,6 +9,8 @@ import {
   getOrderByToken,
   isToken,
 } from '../services/orders.js';
+import { dbRateLimit } from '../middleware/dbRateLimit.js';
+const createDbLimit = dbRateLimit({ name: 'checkout', windowMs: 15 * 60 * 1000, max: 10 });
 
 const router = Router();
 
@@ -19,7 +21,7 @@ const createLimiter = limit(15 * 60 * 1000, 10); // counters are per serverless 
 const actionLimiter = limit(60 * 1000, 20);
 
 // POST /api/checkout  { items: [...], customer: {...} }  ->  { token, number }
-router.post('/', createLimiter, async (req, res, next) => {
+router.post('/',createDbLimit, createLimiter, async (req, res, next) => {
   try {
     const parsed = validateCheckoutBody(req.body);
     if (!parsed.ok) return res.status(400).json({ error: 'Invalid request', fields: parsed.fields });

@@ -1,18 +1,13 @@
 import { Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
 import { Subscriber } from '../models/Subscriber.js';
 import { validateNewsletterBody } from '../validators/forms.js';
 import { verifyTurnstile } from '../services/turnstile.js';
+import { dbRateLimit } from '../middleware/dbRateLimit.js';
 
 const router = Router();
 
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 8,
-  standardHeaders: 'draft-7',
-  legacyHeaders: false,
-  message: { error: 'Too many requests' },
-});
+// Counted in MongoDB, so the limit holds across serverless instances.
+const limiter = dbRateLimit({ name: 'newsletter', windowMs: 15 * 60 * 1000, max: 8 });
 
 // POST /api/newsletter
 // The answer is the same whether or not the address was already on the list,

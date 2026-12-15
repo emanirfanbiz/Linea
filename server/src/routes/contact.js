@@ -1,20 +1,13 @@
 import { Router } from 'express';
-import { rateLimit } from 'express-rate-limit';
 import { Message } from '../models/Message.js';
 import { validateContactBody } from '../validators/forms.js';
 import { verifyTurnstile } from '../services/turnstile.js';
+import { dbRateLimit } from '../middleware/dbRateLimit.js';
 
 const router = Router();
 
-// Counters are per serverless instance, so this is a speed bump, not a wall.
-// The honeypot, the duplicate check and (when configured) Turnstile do the rest.
-const limiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 5,
-  standardHeaders: 'draft-7',
-  legacyHeaders: false,
-  message: { error: 'Too many requests' },
-});
+// Counted in MongoDB, so the limit holds across serverless instances.
+const limiter = dbRateLimit({ name: 'contact', windowMs: 15 * 60 * 1000, max: 5 });
 
 const DUPLICATE_WINDOW_MS = 10 * 60 * 1000;
 

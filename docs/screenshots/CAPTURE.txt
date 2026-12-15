@@ -1,0 +1,14 @@
+Screenshots the README links to. Save them in this folder with exactly these names (PNG).
+Use the LIVE site, in a private window, with browser zoom at 100%.
+
+home-desktop.png     the home page cover at 1440 px wide (viewport about 1440 x 900)
+home-mobile.png      the home page cover at 390 px wide (DevTools device toolbar, iPhone size)
+shop.png             /shop with a filter or sort applied, 1440 px
+product.png          one product page, 1440 px
+bag.png              the bag drawer open with one item, 1440 px
+checkout.png         /checkout with fake details typed in (fake name and address only)
+confirmation.png     the order confirmation page after a demo order
+admin.png            the admin dashboard (hide your email if you do not want it shown)
+
+Do not include anything from the Vercel, Atlas or Cloudflare dashboards, and no real personal data.
+Keep each file under about 400 KB (use squoosh.app or an image editor to shrink them if needed).

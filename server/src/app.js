@@ -16,6 +16,7 @@ import { requireAdmin } from './middleware/requireAdmin.js';
 import webhooksRouter from './routes/webhooks.js';
 import contactRouter from './routes/contact.js';
 import newsletterRouter from './routes/newsletter.js';
+import debugIpRouter from './routes/debugIp.js';
 export function createApp() {
   const app = express();
 
@@ -59,7 +60,7 @@ app.use('/api/newsletter', withDb, newsletterRouter);
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true });
   });
-
+if (process.env.DEBUG_IP === '1') app.use('/api/debug/ip', debugIpRouter);
   // Public routes. Each one connects to MongoDB first.
   app.use('/api/categories', withDb, categoriesRouter);
   app.use('/api/products', withDb, productsRouter);
