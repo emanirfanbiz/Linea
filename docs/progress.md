@@ -1,11 +1,11 @@
 # LINEA progress
-Current phase: 5
-Done phases: 1, 2, 3, 4 (Phase 0 partly skipped, see Phase 1 deviations)
-Decisions: zero budget (free tiers only); payments undecided
-           (Stripe unavailable in Pakistan); photos processed 3:4 WebP;
-           catalog.json exists; I paste code by hand (no coding agent)
-Packages installed: motion, lenis, @fontsource-variable/inter (no new packages in Phase 4)
-Known issues: search and all shop/product links lead to NotFound until Phase 5 (see Phase 4 notes)
+Current phase: 11 (ship and document). Sections below are in phase order.
+Built: phases 1 to 9 and the Phase 11 documents and scripts (Phase 0 was partly skipped, see the Phase 1 deviations). Most phases say "not verified in a browser" where they were written. Phase 10 has no notes yet.
+Decisions: zero budget (free tiers only); payments are a DEMO provider, no Stripe (Stripe is unavailable in Pakistan, see Phase 7);
+           photos processed 3:4 WebP; catalog.json exists; I paste code by hand (no coding agent)
+Packages installed: motion, lenis, @fontsource-variable/inter on the client (Phase 3). No later packages are recorded in these notes.
+           The server uses cors, express, express-rate-limit, helmet and mongoose.
+Known issues: see "Open items" at the bottom.
 Photos: `assets/` is the source (processed products/ + covers/ + catalog.json). Copies live in
 client/public/products and client/public/covers since Phase 4. 22 products, 5 covers. credits.md in docs/.
 
@@ -37,6 +37,7 @@ client/public/products and client/public/covers since Phase 4. 22 products, 5 co
 4. No Content-Security-Policy yet (needs Stripe and Turnstile). Planned for Phase 10.
 5. Phase 0 skipped: Stripe account and a password manager (free tier of Bitwarden recommended).
    Stripe is needed from Phase 7.
+   UPDATE: Stripe is not used. Payments are a demo provider (see Phase 7).
 6. `LINEA_SPEC_v4.pdf` could not be read when Phase 1 was written. The folder structure came from the
    existing repo tree, not spec section 12. Check the real spec before Phase 2.
 
@@ -44,6 +45,7 @@ client/public/products and client/public/covers since Phase 4. 22 products, 5 co
 - Serverless: cache the Mongoose connection across invocations (Phase 2). No in-process timers or cron.
   Expired checkout sessions must be released via the Stripe webhook (Phase 7). The webhook route must be
   mounted before `express.json()` (marked in `app.js`).
+  UPDATE: Phase 7 does not use Stripe. Expired orders are released lazily (see Phase 7).
 - Env variables on the API project: NODE_ENV, CLIENT_URL (exact client origin, no trailing slash),
   TRUST_PROXY. Never set PORT. Changing a variable needs a redeploy.
 - Windows PowerShell: use `curl.exe`, not `curl`.
@@ -180,6 +182,14 @@ client/public/products and client/public/covers since Phase 4. 22 products, 5 co
 - The responsive edits, the drawer and the search bar were not tested in a real browser at the widths listed above.
 - Overflow check to run at every width: `document.documentElement.scrollWidth > innerWidth` should be `false`.
 - Network tab check at 390 px: card photos should be about 83 KB, with no second card photo requested.
+
+### Status after later phases
+- `/shop` and `/product/:slug` exist (Phase 5), so tiles, cards and links no longer lead to NotFound.
+- Search works (Phase 6: server `q` parameter and a chip on /shop).
+- The footer "Contact us" link scrolls to the contact form and the other footer items are pages (Phase 7).
+- The contact form and the newsletter are stored in MongoDB (Phase 9).
+- Still true: the nav items are an owner decision (see decision 12), and placeholder contact details are still in the page.
+
 ## Phase 5: Category page and product page (built, not yet verified in browser; deploy together with Phase 6)
 - Routes: /shop (URL-driven filters: category, material, stone, color, size, minPrice, maxPrice, availability=in-stock, featured=true, sort) and /product/:slug.
 - Filter state lives only in the URL. lib/catalog.js parseShopParams whitelists keys and values (mirrors server validators); only whitelisted values reach /api/products. Page size 8, "Load more" appends (page is not in the URL).
@@ -189,64 +199,37 @@ client/public/products and client/public/covers since Phase 4. 22 products, 5 co
 - Metal: one read-only swatch (each product has one metal). Zoom lightbox uses scale/fade, not the prototype's shared-layout expansion.
 - Placeholder content to replace: care text, shipping/returns text on the product page.
 - Facet counts exist for categories only. Stone and size filter lists are hard-coded in lib/catalog.js.
-- Search bar in the header exists but has no backend (no `q` param in the API).
-- Not verified: browser rendering, 390/768/1024/1440 px layout, keyboard pass, Lighthouse.## Phase 5: Category page and product page (built, not yet verified in browser; deploy together with Phase 6)
-- Routes: /shop (URL-driven filters: category, material, stone, color, size, minPrice, maxPrice, availability=in-stock, featured=true, sort) and /product/:slug.
-- Filter state lives only in the URL. lib/catalog.js parseShopParams whitelists keys and values (mirrors server validators); only whitelisted values reach /api/products. Page size 8, "Load more" appends (page is not in the URL).
-- New files: lib/catalog.js, hooks/{useCatalog,usePageMeta}.js, components/shop/*, components/product/*, pages/{Shop,Product}.jsx. lib/products.js fixed (card detail line now uses labels).
-- Titles: usePageMeta hook, no helmet package. Client-rendered, so social link previews will not see them.
-- Add to bag and Quick add are NOT wired: ProductInfo takes an onAdd prop and ProductCard an onQuickAdd prop, both undefined until Phase 6. Do not deploy Phase 5 alone.
-- Metal: one read-only swatch (each product has one metal). Zoom lightbox uses scale/fade, not the prototype's shared-layout expansion.
-- Placeholder content to replace: care text, shipping/returns text on the product page.
-- Facet counts exist for categories only. Stone and size filter lists are hard-coded in lib/catalog.js.
-- Search bar in the header exists but has no backend (no `q` param in the API).
+- Search bar in the header exists but has no backend (no `q` param in the API). UPDATE: added in Phase 6.
 - Not verified: browser rendering, 390/768/1024/1440 px layout, keyboard pass, Lighthouse.
+
 ## Phase 6: Cart (built, not verified in browser; deploy together with Phase 5)
 - Bag state: context/CartProvider.jsx (+ cartContext.js, lib/cart.js). Only productId, variantId (size _id) and quantity are stored, key `linea.cart.v1`, sanitized on load (max 20 lines, qty 1-10). Synced across tabs.
 - POST /api/cart/validate (routes/cart.js, services/cart.js, validators/index.js validateCartBody): exact fields only, hex ids, qty 1-10, no duplicates, max 20 lines. Prices, names, images and stock come from the DB. Returns { items, removed, subtotalCents, freeShippingThresholdCents (10000) }. Read-only: it does NOT reserve stock (Phase 7). Own limiter 60/min per instance.
 - Client revalidates after every change (250 ms debounce); server-lowered quantities and removed lines are applied back and shown as a notice.
-- components/cart/BagDrawer.jsx: spring slide, free-shipping bar, rolling numbers, focus trap, Lenis paused. Checkout is DISABLED until payments are decided (Phase 7).
+- components/cart/BagDrawer.jsx: spring slide, free-shipping bar, rolling numbers, focus trap, Lenis paused. Checkout was DISABLED until Phase 7 (it now links to /checkout).
 - Layout.jsx passes bagCount/onBagClick to Header. Product page onAdd and Shop card onQuickAdd are wired. Quick add only for one-size products.
 - Search: /shop?q=... (server `q` param, max 60 chars, letters/digits/space/'/-; all words must match name, description, stone, material or category; regex-escaped). Shown as a chip; "Clear all" clears it.
-- OPEN DECISION: payment provider (Stripe is unavailable in Pakistan). Needed before Phase 7.
+- OPEN DECISION (RESOLVED in Phase 7: demo provider, no Stripe): payment provider (Stripe is unavailable in Pakistan). Needed before Phase 7.
 - Not verified: browser rendering, 390/1440 layouts, keyboard pass, Atlas archived-product test, live deploy.
+
 ## Phase 7: Checkout and orders with a DEMO payment provider (built, not verified)
 - Owner decision: no real payments (Stripe unavailable in Pakistan). US store, USD, United States only, no emails, no newsletter checkbox.
 - Server: models Order + Counter (order numbers from #1001), services/orders.js (atomic stock, lifecycle, payment events), validators/checkout.js,
   routes checkout/orders/webhooks, payments/{index,demoProvider}.js (HMAC-SHA256 signed events, 5 minute tolerance), scripts indexes.js and signEvent.js.
 - Flow: POST /api/checkout creates a PENDING order, then reserves stock line by line (one conditional $inc each, price must still match) with undo.
-  /checkout/pay/:token shows the demo payment page; POST /api/checkout/:token/demo-pay makes the SERVER sign and apply the event (browser cannot forge it).
-  /order/:token polls up to 10 s and clears the bag when PAID. Lookups use the random token only.
-- Expiry: ORDER_TTL_MINUTES (default 31). No timers: expired orders are released lazily on each checkout and order lookup. Product pages may show
-  held stock until the next checkout or lookup. A daily Vercel cron could sweep too (optional).
+  /checkout/pay/:token shows the demo payment page (no card fields); POST /api/checkout/:token/demo-pay makes the SERVER sign and apply the event
+  (the browser cannot forge it). /order/:token polls up to 10 s and clears the bag when PAID. Lookups use the random token only, never the order number.
+- Expiry: ORDER_TTL_MINUTES (default 31). No timers: expired orders are released lazily on each checkout and order lookup, so held stock can
+  show as unavailable until the next checkout or lookup. A daily Vercel cron could sweep too (optional).
 - New env vars (API project): DEMO_PAYMENT_SECRET (>= 32 chars), ORDER_TTL_MINUTES. Run `npm run indexes` once per database.
 - When a real gateway exists: replace payments/demoProvider.js and delete the demo-pay route.
-- Webhook route is mounted before express.json() in app.js.
-- Footer links work: /info/:slug pages and /#contact scroll. Stripe wording replaced with "Secure checkout".
-- Not verified: everything above in a browser, the test checklist, Atlas indexes in production. Needs the adversarial review from the build plan.
-## Phase 9: Contact, newsletter, polish (built, not verified in browser)
-- Server: models/Message.js, models/Subscriber.js (unique email, indexes always auto-built), validators/forms.js, services/turnstile.js, routes/contact.js (5/15 min per instance, honeypot field `website`, duplicate suppression 10 min, Turnstile only if TURNSTILE_SECRET is set), routes/newsletter.js (same answer for new and existing emails), routes/inbox.js (admin lists, mount behind the admin guard).
-- Stored messages are plain text only. Message bodies may contain < and >; name/email are strictly limited.
-- Client: lib/forms.js, components/Turnstile.jsx (needs VITE_TURNSTILE_SITE_KEY), home/ContactForm.jsx, layout/NewsletterForm.jsx, admin/InboxMessages.jsx and InboxSubscribers.jsx, public/robots.txt.
-- GOTCHA: TURNSTILE_SECRET set on the API without VITE_TURNSTILE_SITE_KEY on the client = every form submission rejected. Set both or neither. Phase 10 CSP must allow challenges.cloudflare.com (script and frame).
-- No emails are sent. The contact form only stores messages.
-- Polish items to apply/measure: cache headers in vercel.json, og tags in index.html, lazy-loaded rare routes, Lighthouse on Home/Shop/Product.
-## Phase 11: Ship and document (documents and scripts written; the live checks are yours)
-- Added README.md (overview, features, how checkout works, security, setup, env table, scripts, known limitations, credits), docs/CASE_STUDY.md,
-  docs/DEPLOYMENT.md (two Vercel projects, env vars per project, protection settings, uptime monitors, verification checklist, rotation, rollback),
-  docs/screenshots/CAPTURE.txt (names of the 8 screenshots).
-- scripts/smoke-live.mjs: full demo purchase plus security checks against any running site (node scripts/smoke-live.mjs <client-url> [--no-purchase]).
-  Leaves one PAID demo order and takes one piece out of stock. Checkout is rate limited, so wait 15 minutes between runs.
-- scripts/ship-check.mjs: secrets in files and git history, client bundle, empty .env examples, leftover {{PLACEHOLDERS}}, missing screenshots,
-  vercel.json rewrites, npm audit. Never prints a secret value.
-- The README still has {{PLACEHOLDERS}} for: LIVE_URL, REPO_URL, LH_HOME, LH_SHOP, LH_PRODUCT, ADMIN_ACCESS, CSP_STATUS, TRUST_PROXY_STATUS.
-  ship-check fails until they are filled in and the 8 screenshots exist.
-- Payments are a demo (no Stripe): the "Stripe test card" and "Stripe webhook registered to the API host" items of the build plan do not apply.
-  The payment event endpoint exists (/api/webhooks/payment) for a future gateway.
-- Admin changes (non-GET) work only from CLIENT_URL (Origin check), so preview deployments cannot change data. This is intended.
-- Done when (build plan): a full test purchase works on the live URL (run smoke-live.mjs and the manual checklist in docs/DEPLOYMENT.md);
-  README and case study are done (no placeholders left, ship-check passes).
-- Not verified at the time of writing: the live site, Lighthouse numbers, the Vercel protection settings and the uptime monitors (all need your accounts).
+- Webhook route (/api/webhooks/payment) is mounted before express.json() in app.js. Signature header: x-linea-signature (t=<unix>,v1=<hmac>).
+- Footer links work: /info/:slug pages (placeholder copy in pages/Info.jsx) and /#contact scrolls via components/motion/ScrollToHash.jsx.
+  Stripe wording replaced with "Secure checkout".
+- Applied with docs/phase7/apply.mjs (patches existing files, idempotent). Bag drawer Checkout button now links to /checkout.
+- Not verified: everything above in a browser, the test checklist (last-item race, price tampering, webhook signature and replay, expiry,
+  NoSQL injection), Atlas indexes in production. Needs the adversarial review from the build plan.
+
 ## Phase 8: Admin (built, not verified in a browser)
 - Login: ONE admin account in env vars (ADMIN_EMAIL, ADMIN_PASSWORD_HASH). Hash is Node's built-in scrypt (format scrypt.N.r.p.salt.hash), created with
   `npm run admin:hash -- you@example.com` (hidden prompt, writes server/.env). No new packages. Admin is switched off (login returns 503) if either value is missing.
@@ -274,20 +257,46 @@ client/public/products and client/public/covers since Phase 4. 22 products, 5 co
 - Applied with docs/phase8/apply.mjs (patches existing files, idempotent). Tested with scripts: all admin routes 401 without a cookie, forged/operator input 400,
   scrypt login, CSRF guard, validators. NOT tested: real login against MongoDB, the admin pages in a browser, Turnstile, the Vercel cookie rewrite.
 - Needs the adversarial review from the build plan (after phases 7, 8 and 10).
-## Phase 7: Checkout and orders with a DEMO payment provider (built, not verified)
-- Owner decision: no real payments (Stripe unavailable in Pakistan). US store, USD, United States only, no emails, no newsletter checkbox.
-- Server: models Order + Counter (order numbers from #1001), services/orders.js (atomic stock, lifecycle, payment events), validators/checkout.js,
-  routes checkout/orders/webhooks, payments/{index,demoProvider}.js (HMAC-SHA256 signed events, 5 minute tolerance), scripts indexes.js and signEvent.js.
-- Flow: POST /api/checkout creates a PENDING order, then reserves stock line by line (one conditional $inc each, price must still match) with undo.
-  /checkout/pay/:token shows the demo payment page (no card fields); POST /api/checkout/:token/demo-pay makes the SERVER sign and apply the event
-  (the browser cannot forge it). /order/:token polls up to 10 s and clears the bag when PAID. Lookups use the random token only, never the order number.
-- Expiry: ORDER_TTL_MINUTES (default 31). No timers: expired orders are released lazily on each checkout and order lookup, so held stock can
-  show as unavailable until the next checkout or lookup. A daily Vercel cron could sweep too (optional).
-- New env vars (API project): DEMO_PAYMENT_SECRET (>= 32 chars), ORDER_TTL_MINUTES. Run `npm run indexes` once per database.
-- When a real gateway exists: replace payments/demoProvider.js and delete the demo-pay route.
-- Webhook route (/api/webhooks/payment) is mounted before express.json() in app.js. Signature header: x-linea-signature (t=<unix>,v1=<hmac>).
-- Footer links work: /info/:slug pages (placeholder copy in pages/Info.jsx) and /#contact scrolls via components/motion/ScrollToHash.jsx.
-  Stripe wording replaced with "Secure checkout".
-- Applied with docs/phase7/apply.mjs (patches existing files, idempotent). Bag drawer Checkout button now links to /checkout.
-- Not verified: everything above in a browser, the test checklist (last-item race, price tampering, webhook signature and replay, expiry,
-  NoSQL injection), Atlas indexes in production. Needs the adversarial review from the build plan.
+
+## Phase 9: Contact, newsletter, polish (built, not verified in browser)
+- Server: models/Message.js, models/Subscriber.js (unique email, indexes always auto-built), validators/forms.js, services/turnstile.js, routes/contact.js (5/15 min per instance, honeypot field `website`, duplicate suppression 10 min, Turnstile only if TURNSTILE_SECRET is set), routes/newsletter.js (same answer for new and existing emails), routes/inbox.js (admin lists, mount behind the admin guard).
+- Stored messages are plain text only. Message bodies may contain < and >; name/email are strictly limited.
+- Client: lib/forms.js, components/Turnstile.jsx (needs VITE_TURNSTILE_SITE_KEY), home/ContactForm.jsx, layout/NewsletterForm.jsx, admin/InboxMessages.jsx and InboxSubscribers.jsx, public/robots.txt.
+- GOTCHA: TURNSTILE_SECRET set on the API without VITE_TURNSTILE_SITE_KEY on the client = every form submission rejected. Set both or neither. Phase 10 CSP must allow challenges.cloudflare.com (script and frame).
+- No emails are sent. The contact form only stores messages.
+- Polish items to apply/measure: cache headers in vercel.json, og tags in index.html, lazy-loaded rare routes, Lighthouse on Home/Shop/Product.
+
+## Phase 10: Security hardening and test pass (NO NOTES RECORDED YET)
+- Write the results here before calling the project done: every item of the build plan's test checklist with its result, the adversarial review
+  (new chat, ideally another AI model), `npm audit` in client and server, OWASP ZAP baseline scan, securityheaders.com grade,
+  keys rotated, preview deployments private, and the final CSP and TRUST_PROXY decisions.
+
+## Phase 11: Ship and document (documents and scripts written; the live checks are yours)
+- Added README.md (overview, features, how checkout works, security, setup, env table, scripts, known limitations, credits), docs/CASE_STUDY.md,
+  docs/DEPLOYMENT.md (two Vercel projects, env vars per project, protection settings, uptime monitors, verification checklist, rotation, rollback),
+  docs/screenshots/CAPTURE.txt (names of the 8 screenshots).
+- scripts/smoke-live.mjs: full demo purchase plus security checks against any running site (node scripts/smoke-live.mjs <client-url> [--no-purchase]).
+  Leaves one PAID demo order and takes one piece out of stock. Checkout is rate limited, so wait 15 minutes between runs.
+- scripts/ship-check.mjs: secrets in files and git history, client bundle, empty .env examples, leftover double-brace placeholders, missing screenshots,
+  vercel.json rewrites, npm audit. Never prints a secret value.
+- The README still has double-brace placeholders for: LIVE_URL, REPO_URL, LH_HOME, LH_SHOP, LH_PRODUCT, ADMIN_ACCESS, CSP_STATUS, TRUST_PROXY_STATUS.
+  ship-check fails until they are filled in and the 8 screenshots exist.
+- Payments are a demo (no Stripe): the "Stripe test card" and "Stripe webhook registered to the API host" items of the build plan do not apply.
+  The payment event endpoint exists (/api/webhooks/payment) for a future gateway.
+- Admin changes (non-GET) work only from CLIENT_URL (Origin check), so preview deployments cannot change data. This is intended.
+- Done when (build plan): a full test purchase works on the live URL (run smoke-live.mjs and the manual checklist in docs/DEPLOYMENT.md);
+  README and case study are done (no placeholders left, ship-check passes).
+- Not verified at the time of writing: the live site, Lighthouse numbers, the Vercel protection settings and the uptime monitors (all need your accounts).
+
+## Open items (collected from the phases above)
+- Phase 10 has no recorded results (see its section).
+- `TRUST_PROXY=1` is set but unverified behind Vercel's two proxy layers. It affects the rate limiters and the admin login lockout (Phase 1, 8).
+- No Content-Security-Policy yet. It must allow challenges.cloudflare.com (script and frame) if Turnstile is used (Phase 1, 9).
+- Admin: the cookie through the Vercel rewrite, the pages in a browser and Turnstile were never tested (Phase 8).
+- Live test purchase: run `node scripts/smoke-live.mjs <client-url>` and the manual checklist in docs/DEPLOYMENT.md (Phase 11).
+- README: fill the 8 double-brace placeholders, add the 8 screenshots, then `node scripts/ship-check.mjs` must say 0 failed (Phase 11).
+- Lighthouse was never measured (Phases 3, 4, 5, 9, 11). Browser checks at 360, 390, 768, 1024, 1440 and 1920 px, keyboard-only and reduced-motion passes are still open (Phases 4, 5).
+- Placeholder content: contact details in the Contact section (hello@linea.com, "Your city, by appointment"), care and shipping text on the product page, copy in pages/Info.jsx.
+- In-memory rate limiters count per serverless instance (Phase 1). The admin login lockout is stored in the database.
+- Atlas network access is 0.0.0.0/0 because Vercel has no fixed IPs (Phase 2).
+- `docs/LINEA_SPEC_v4.pdf` is a copy of the build plan, not the backend spec, so schema and API names were assumptions (Phases 1, 2).
