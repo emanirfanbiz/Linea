@@ -20,9 +20,9 @@ A fine-jewelry web store: a React storefront, an Express and MongoDB API, a work
 |---|---|
 | ![Bag drawer](docs/screenshots/bag.png) | ![Checkout page](docs/screenshots/checkout.png) |
 
-| Order confirmation | Admin |
-|---|---|
-| ![Order confirmation](docs/screenshots/confirmation.png) | ![Admin dashboard](docs/screenshots/admin.png) |
+| Admin |
+|---|
+ ![Admin dashboard](docs/screenshots/admin.png) |
 
 ## What it does
 
@@ -154,13 +154,7 @@ There is no unit test suite. Instead the project has:
 - **The manual checklist** in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 - **Lighthouse** on a production build (mobile): Home {{92}}, Shop {{89}}, Product {{96}}, as Performance / Accessibility / Best Practices / SEO.
 
-## Deployment
 
-Two Vercel projects are built from this one repository: `client/` (the static site) and `server/` (the API as a single serverless function). Steps, environment variables, protection settings and the uptime check are in [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
-
-## Demo admin access
-
-{{ADMIN_ACCESS}}
 
 ## Known limitations
 
